@@ -1,0 +1,15 @@
+spring:
+  datasource:
+    url: jdbc:opengauss://127.0.0.1:15432/confhub_test
+    username: confhub_app
+    password: "请填写测试数据库密码"
+    driver-class-name: org.opengauss.Driver
+    hikari:
+      maximum-pool-size: 5
+      minimum-idle: 1
+      connection-test-query: SELECT 1
+
+app:
+  admin:
+    email: admin-test@confhub.local
+    password: "请填写测试管理员密码"
