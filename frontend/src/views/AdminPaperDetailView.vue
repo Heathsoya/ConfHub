@@ -15,12 +15,28 @@
           </p>
         </div>
         <div class="head-actions">
+          <el-button
+            v-if="paper.status === 'REVIEW_RETURNED'"
+            type="warning"
+            @click="requestRevision"
+          >
+            要求修改
+          </el-button>
           <el-button @click="router.push(`/admin/papers/${paper.id}/assignments`)">
             评审方案
           </el-button>
           <el-button @click="router.push('/admin/papers')">返回列表</el-button>
         </div>
       </div>
+
+      <el-alert
+        v-if="paper.status === 'REVISION_REQUESTED'"
+        type="warning"
+        :closable="false"
+        show-icon
+        title="已要求作者修改，等待作者替换正文并重新提交；重新提交后才能创建下一轮评审方案。"
+        class="revision-alert"
+      />
 
       <el-descriptions :column="2" border class="summary">
         <el-descriptions-item label="投稿人">
@@ -138,6 +154,7 @@
             </el-descriptions-item>
           </el-descriptions>
           <el-table :data="detail.assignments" border empty-text="尚未分配评审专家">
+            <el-table-column prop="roundNo" label="轮次" width="70" />
             <el-table-column label="评审专家" min-width="160">
               <template #default="{ row }">
                 {{ row.reviewerName }}
@@ -254,7 +271,8 @@ import {
   adminFinalFileUrl,
   adminPaperFileUrl,
   decideAdminPaper,
-  getAdminPaper
+  getAdminPaper,
+  requestPaperRevision
 } from '../api/adminPaper'
 import { formatDateTime, formatFileSize } from '../utils/format'
 import {
@@ -393,10 +411,36 @@ async function submitDecision() {
   }
 }
 
+async function requestRevision() {
+  let comment = ''
+  try {
+    const result = await ElMessageBox.prompt(
+      '可选：填写修改说明，将随通知发送给作者',
+      '要求作者修改',
+      {
+        confirmButtonText: '发送修改请求',
+        cancelButtonText: '取消',
+        inputType: 'textarea'
+      }
+    )
+    comment = result.value || ''
+  } catch {
+    return
+  }
+  try {
+    await requestPaperRevision(paper.value.id, comment.trim())
+    ElMessage.success('已通知作者修改')
+    await load()
+  } catch {
+    // 全局拦截器已提示错误
+  }
+}
+
 function statusType(code) {
   if (code === 'DRAFT') return 'warning'
   if (code === 'SUBMITTED') return 'primary'
   if (code === 'UNDER_REVIEW') return 'warning'
+  if (code === 'REVISION_REQUESTED') return 'warning'
   if (code === 'REVIEW_RETURNED') return 'info'
   if (code === 'ACCEPTED' || code === 'FINAL_SUBMITTED') return 'success'
   if (code === 'REJECTED') return 'danger'
@@ -423,6 +467,9 @@ onMounted(load)
 .head-actions {
   display: flex;
   gap: 8px;
+}
+.revision-alert {
+  margin-top: 12px;
 }
 .summary {
   margin: 16px 0 8px;

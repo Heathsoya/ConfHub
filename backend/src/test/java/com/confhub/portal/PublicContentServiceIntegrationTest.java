@@ -220,7 +220,8 @@ class PublicContentServiceIntegrationTest {
 
     private long insertTopic(java.sql.Connection connection, String name) throws SQLException {
         try (PreparedStatement statement = connection.prepareStatement(
-                "insert into topics (name, description, display_order) values (?, 'TEST专题简介', 1)",
+                "insert into topics (name, description, report_count, display_order) " +
+                        "values (?, 'TEST专题简介', 1, 1)",
                 Statement.RETURN_GENERATED_KEYS)) {
             statement.setString(1, name);
             statement.executeUpdate();

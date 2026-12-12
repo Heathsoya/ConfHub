@@ -122,7 +122,7 @@ class AdminContentFileServiceIntegrationTest {
 
     @Test
     void reportPptAndExpertPhotoAndReferenceProtection() throws Exception {
-        adminContentService.createTopic(new TopicRequest("TEST_FILE_专题", "专题简介", 1));
+        adminContentService.createTopic(new TopicRequest("TEST_FILE_专题", "专题简介", 0, 1));
         long topicId = adminContentService.listTopics().stream()
                 .filter(item -> item.name().equals("TEST_FILE_专题"))
                 .findFirst()

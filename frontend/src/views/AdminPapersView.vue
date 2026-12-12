@@ -39,7 +39,9 @@
       <el-table-column prop="paperNo" label="编号" width="150" />
       <el-table-column label="标题" min-width="260">
         <template #default="{ row }">
-          <div class="paper-title">{{ row.titleZh || row.titleEn || '未填写标题' }}</div>
+          <el-link type="primary" :underline="false" class="paper-title" @click="open(row)">
+            {{ row.titleZh || row.titleEn || '未填写标题' }}
+          </el-link>
           <div v-if="row.titleZh && row.titleEn" class="paper-sub">{{ row.titleEn }}</div>
         </template>
       </el-table-column>
@@ -62,7 +64,9 @@
       </el-table-column>
       <el-table-column label="评审" width="110" align="center">
         <template #default="{ row }">
-          <span>{{ row.reviewCount }} 份</span>
+          <el-link type="primary" :underline="false" @click="open(row)">
+            {{ row.reviewCount }} 份
+          </el-link>
           <span v-if="row.reviewCount > 0" class="paper-sub">
             收 {{ row.acceptVotes }} / 拒 {{ row.rejectVotes }}
           </span>
@@ -113,6 +117,7 @@ const STATUS_OPTIONS = [
   { value: 'SUBMITTED', label: '已提交' },
   { value: 'UNDER_REVIEW', label: '送审中' },
   { value: 'REVIEW_RETURNED', label: '评审意见已返回' },
+  { value: 'REVISION_REQUESTED', label: '待提交修改稿' },
   { value: 'ACCEPTED', label: '已录用' },
   { value: 'REJECTED', label: '未录用' },
   { value: 'FINAL_SUBMITTED', label: '已提交定稿' }
@@ -182,6 +187,7 @@ function statusType(code) {
   if (code === 'SUBMITTED') return 'primary'
   if (code === 'UNDER_REVIEW') return 'warning'
   if (code === 'REVIEW_RETURNED') return 'info'
+  if (code === 'REVISION_REQUESTED') return 'warning'
   if (code === 'ACCEPTED' || code === 'FINAL_SUBMITTED') return 'success'
   if (code === 'REJECTED') return 'danger'
   return 'info'

@@ -113,21 +113,33 @@ public class AdminContentService {
     }
 
     public void createTopic(TopicRequest request) {
+        int reportCount = validReportCount(request.reportCount());
         jdbcHelper.inTransaction(connection -> {
             adminContentDao.insertTopic(connection, request.name().trim(),
-                    trimToNull(request.description()), order(request.displayOrder()));
+                    trimToNull(request.description()), reportCount,
+                    order(request.displayOrder()));
             return null;
         });
     }
 
     public void updateTopic(long id, TopicRequest request) {
+        int reportCount = validReportCount(request.reportCount());
         jdbcHelper.inTransaction(connection -> {
             if (adminContentDao.updateTopic(connection, id, request.name().trim(),
-                    trimToNull(request.description()), order(request.displayOrder())) == 0) {
+                    trimToNull(request.description()), reportCount,
+                    order(request.displayOrder())) == 0) {
                 throw new BusinessException(404, "专题不存在");
             }
             return null;
         });
+    }
+
+    private int validReportCount(Integer reportCount) {
+        int value = reportCount == null ? 0 : reportCount;
+        if (value < 0) {
+            throw new BusinessException(400, "报告数量不能为负数");
+        }
+        return value;
     }
 
     public void deleteTopic(long id) {

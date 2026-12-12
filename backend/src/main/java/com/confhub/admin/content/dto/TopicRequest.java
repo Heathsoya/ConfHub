@@ -9,5 +9,6 @@ public record TopicRequest(
         String name,
 
         String description,
+        Integer reportCount,
         Integer displayOrder) {
 }

@@ -18,6 +18,11 @@ public class AdminCandidateItem {
     private boolean sameUnitHint;
     private boolean authorEmailConflict;
     private boolean submitterEmailConflict;
+    private boolean declaredConflict;
+    private String bidPreference;
+    private double keywordScore;
+    private double bidScore;
+    private double loadScore;
     private String reason;
 
     public long getReviewerId() {
@@ -122,6 +127,46 @@ public class AdminCandidateItem {
 
     public void setSubmitterEmailConflict(boolean submitterEmailConflict) {
         this.submitterEmailConflict = submitterEmailConflict;
+    }
+
+    public boolean isDeclaredConflict() {
+        return declaredConflict;
+    }
+
+    public void setDeclaredConflict(boolean declaredConflict) {
+        this.declaredConflict = declaredConflict;
+    }
+
+    public String getBidPreference() {
+        return bidPreference;
+    }
+
+    public void setBidPreference(String bidPreference) {
+        this.bidPreference = bidPreference;
+    }
+
+    public double getKeywordScore() {
+        return keywordScore;
+    }
+
+    public void setKeywordScore(double keywordScore) {
+        this.keywordScore = keywordScore;
+    }
+
+    public double getBidScore() {
+        return bidScore;
+    }
+
+    public void setBidScore(double bidScore) {
+        this.bidScore = bidScore;
+    }
+
+    public double getLoadScore() {
+        return loadScore;
+    }
+
+    public void setLoadScore(double loadScore) {
+        this.loadScore = loadScore;
     }
 
     public String getReason() {

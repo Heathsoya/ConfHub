@@ -15,9 +15,41 @@
           <el-button v-if="isDraft" type="primary" @click="edit">编辑</el-button>
           <el-button v-if="isDraft" @click="submit">提交送审</el-button>
           <el-button v-if="isDraft" type="danger" @click="remove">删除</el-button>
+          <template v-if="isRevision">
+            <el-button
+              type="primary"
+              :loading="uploadingRevision"
+              @click="triggerRevision"
+            >
+              替换正文
+            </el-button>
+            <el-button
+              type="success"
+              :loading="submittingRevision"
+              @click="submitRevision"
+            >
+              提交修改稿
+            </el-button>
+            <input
+              ref="revisionInput"
+              type="file"
+              accept=".pdf,.doc,.docx"
+              hidden
+              @change="onRevisionSelected"
+            />
+          </template>
           <el-button @click="router.push('/papers')">返回列表</el-button>
         </div>
       </div>
+
+      <el-alert
+        v-if="isRevision"
+        type="warning"
+        :closable="false"
+        show-icon
+        title="管理员要求修改：请替换正文后点击“提交修改稿”，提交后进入下一轮评审安排。"
+        class="revision-alert"
+      />
 
       <el-descriptions :column="2" border class="summary">
         <el-descriptions-item label="论文类型">{{ paper.typeName }}</el-descriptions-item>
@@ -209,7 +241,8 @@ import {
   getPaper,
   paperFileUrl,
   submitPaper,
-  uploadFinalFile
+  uploadFinalFile,
+  uploadPaperFile
 } from '../api/paper'
 import { formatDateTime, formatFileSize } from '../utils/format'
 
@@ -219,8 +252,12 @@ const paper = ref(null)
 const loading = ref(false)
 const finalInput = ref()
 const uploadingFinal = ref(false)
+const revisionInput = ref()
+const uploadingRevision = ref(false)
+const submittingRevision = ref(false)
 
 const isDraft = computed(() => paper.value?.status === 'DRAFT')
+const isRevision = computed(() => paper.value?.status === 'REVISION_REQUESTED')
 const mainFile = computed(() =>
   (paper.value?.files || []).find((file) => file.fileType === 'MAIN') || null
 )
@@ -231,6 +268,7 @@ const supplements = computed(() =>
 function statusType(code) {
   if (code === 'DRAFT') return 'warning'
   if (code === 'SUBMITTED') return 'primary'
+  if (code === 'REVISION_REQUESTED') return 'warning'
   if (code === 'ACCEPTED') return 'success'
   if (code === 'REJECTED') return 'danger'
   return 'info'
@@ -309,6 +347,63 @@ async function onFinalSelected(event) {
   }
 }
 
+function triggerRevision() {
+  if (uploadingRevision.value) {
+    return
+  }
+  revisionInput.value?.click()
+}
+
+async function onRevisionSelected(event) {
+  const file = event.target.files?.[0]
+  event.target.value = ''
+  if (!file) {
+    return
+  }
+  if (file.size > 10 * 1024 * 1024) {
+    ElMessage.warning('正文不能超过 10MB')
+    return
+  }
+  const extension = extensionOf(file.name)
+  if (!['pdf', 'doc', 'docx'].includes(extension)) {
+    ElMessage.warning('正文只支持 pdf/doc/docx')
+    return
+  }
+
+  uploadingRevision.value = true
+  try {
+    await uploadPaperFile(paper.value.id, file, 'MAIN')
+    ElMessage.success('修改稿正文已替换')
+    await load()
+  } catch {
+    // 全局拦截器已提示错误
+  } finally {
+    uploadingRevision.value = false
+  }
+}
+
+async function submitRevision() {
+  try {
+    await ElMessageBox.confirm(
+      '提交后进入下一轮评审安排，正文不能再修改，确定提交吗？',
+      '提交修改稿',
+      { type: 'warning', confirmButtonText: '提交', cancelButtonText: '取消' }
+    )
+  } catch {
+    return
+  }
+  submittingRevision.value = true
+  try {
+    await submitPaper(paper.value.id)
+    ElMessage.success('修改稿已提交')
+    await load()
+  } catch {
+    // 全局拦截器已提示错误
+  } finally {
+    submittingRevision.value = false
+  }
+}
+
 async function load() {
   const id = Number(route.params.id)
   if (!Number.isFinite(id) || id <= 0) {
@@ -383,6 +478,9 @@ watch(() => route.params.id, load)
 .head-actions {
   display: flex;
   gap: 8px;
+}
+.revision-alert {
+  margin-top: 12px;
 }
 .summary {
   margin: 16px 0 8px;

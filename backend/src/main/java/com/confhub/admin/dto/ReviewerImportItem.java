@@ -12,6 +12,7 @@ public class ReviewerImportItem {
     private String postalCode;
     private String personalWebsite;
     private String bio;
+    private String photoPath;
     private Integer maxPapers;
     private List<ReviewerKeywordItem> keywords;
 
@@ -77,6 +78,14 @@ public class ReviewerImportItem {
 
     public void setBio(String bio) {
         this.bio = bio;
+    }
+
+    public String getPhotoPath() {
+        return photoPath;
+    }
+
+    public void setPhotoPath(String photoPath) {
+        this.photoPath = photoPath;
     }
 
     public Integer getMaxPapers() {

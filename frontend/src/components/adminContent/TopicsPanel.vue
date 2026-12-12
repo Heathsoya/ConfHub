@@ -24,6 +24,9 @@
         <el-form-item label="简介">
           <el-input v-model="form.description" type="textarea" :rows="4" />
         </el-form-item>
+        <el-form-item label="报告数量">
+          <el-input-number v-model="form.reportCount" :min="0" />
+        </el-form-item>
         <el-form-item label="排序">
           <el-input-number v-model="form.displayOrder" :min="0" />
         </el-form-item>
@@ -54,7 +57,7 @@ const rules = {
 }
 
 function emptyForm() {
-  return { name: '', description: '', displayOrder: 0 }
+  return { name: '', description: '', reportCount: 0, displayOrder: 0 }
 }
 
 async function load() {
@@ -81,6 +84,7 @@ function openEdit(row) {
   Object.assign(form, {
     name: row.name || '',
     description: row.description || '',
+    reportCount: row.reportCount ?? 0,
     displayOrder: row.displayOrder ?? 0
   })
   dialogVisible.value = true

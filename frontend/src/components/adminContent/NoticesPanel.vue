@@ -6,6 +6,9 @@
     <el-table v-loading="loading" :data="rows" border>
       <el-table-column prop="title" label="标题" min-width="220" />
       <el-table-column prop="publisher" label="发布人" width="130" />
+      <el-table-column label="最后保存" width="160">
+        <template #default="{ row }">{{ formatDateTime(row.updatedAt) }}</template>
+      </el-table-column>
       <el-table-column label="紧急" width="80" align="center">
         <template #default="{ row }">
           <el-tag v-if="row.urgent" type="danger" size="small">紧急</el-tag>

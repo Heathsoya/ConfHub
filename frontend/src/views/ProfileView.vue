@@ -78,6 +78,11 @@
           </el-form-item>
         </el-col>
         <el-col :span="24">
+          <el-form-item label="照片地址" prop="photoPath">
+            <el-input v-model="form.photoPath" placeholder="照片 URL 或相对路径；报告专家会同步到专家介绍页" />
+          </el-form-item>
+        </el-col>
+        <el-col :span="24">
           <el-form-item label="个人简介" prop="bio">
             <el-input v-model="form.bio" type="textarea" :rows="4" />
           </el-form-item>
@@ -140,6 +145,7 @@ function emptyForm() {
     postalCode: '',
     address: '',
     personalWebsite: '',
+    photoPath: '',
     bio: ''
   }
 }

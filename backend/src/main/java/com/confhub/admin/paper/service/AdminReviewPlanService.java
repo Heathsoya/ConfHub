@@ -8,6 +8,7 @@ import com.confhub.admin.paper.dto.AssignReviewerRequest;
 import com.confhub.admin.paper.dto.CreateRoundRequest;
 import com.confhub.common.db.JdbcHelper;
 import com.confhub.common.exception.BusinessException;
+import com.confhub.notification.service.NotificationService;
 import com.confhub.paper.dao.PaperDao;
 import com.confhub.paper.dao.PaperStatusHistoryDao;
 import com.confhub.paper.model.Paper;
@@ -36,17 +37,20 @@ public class AdminReviewPlanService {
     private final PaperStatusHistoryDao paperStatusHistoryDao;
     private final ReviewRoundDao reviewRoundDao;
     private final AdminReviewPlanDao adminReviewPlanDao;
+    private final NotificationService notificationService;
 
     public AdminReviewPlanService(JdbcHelper jdbcHelper,
                                   PaperDao paperDao,
                                   PaperStatusHistoryDao paperStatusHistoryDao,
                                   ReviewRoundDao reviewRoundDao,
-                                  AdminReviewPlanDao adminReviewPlanDao) {
+                                  AdminReviewPlanDao adminReviewPlanDao,
+                                  NotificationService notificationService) {
         this.jdbcHelper = jdbcHelper;
         this.paperDao = paperDao;
         this.paperStatusHistoryDao = paperStatusHistoryDao;
         this.reviewRoundDao = reviewRoundDao;
         this.adminReviewPlanDao = adminReviewPlanDao;
+        this.notificationService = notificationService;
     }
 
     public AdminReviewRoundResponse createRound(long paperId, CreateRoundRequest request) {
@@ -68,7 +72,12 @@ public class AdminReviewPlanService {
                     reviewRoundDao.updateRequiredReviewers(connection, round.getId(), required);
                     return round.getId();
                 }
-                throw new BusinessException(409, "该论文已有已发布/完成的评审方案");
+                // 已完成一轮且作者已重新提交：允许创建下一轮，轮次号递增
+                if (!"COMPLETED".equals(round.getStatus())) {
+                    throw new BusinessException(409, "该论文已有进行中的评审方案");
+                }
+                return reviewRoundDao.createDraft(
+                        connection, paperId, round.getRoundNo() + 1, required);
             }
             return reviewRoundDao.createDraft(connection, paperId, 1, required);
         });
@@ -123,6 +132,11 @@ public class AdminReviewPlanService {
                 }
                 adminReviewPlanDao.insertAssignment(
                         connection, roundId, candidate.getReviewerId(), adminId, true);
+                notificationService.notify(connection, candidate.getReviewerId(),
+                        NotificationService.REVIEW_ASSIGNED,
+                        "新的评审任务",
+                        "论文 " + paper.getPaperNo() + " 已分配给您评审，方案发布后可查看。",
+                        NotificationService.RELATED_PAPER, paperId);
                 selected++;
             }
 
@@ -159,14 +173,21 @@ public class AdminReviewPlanService {
                 throw new BusinessException(409, "该专家已分配");
             }
             fillCandidate(candidate, false);
-            if (candidate.isAuthorEmailConflict() || candidate.isSubmitterEmailConflict()) {
-                throw new BusinessException(400, "该专家与作者/投稿人存在邮箱利益冲突");
+            if (candidate.isDeclaredConflict()
+                    || candidate.isAuthorEmailConflict()
+                    || candidate.isSubmitterEmailConflict()) {
+                throw new BusinessException(400, "该专家与论文存在利益冲突");
             }
             if (candidate.getCurrentLoad() >= candidate.getMaxPapers()) {
                 throw new BusinessException(409, "该专家负载已满");
             }
 
             adminReviewPlanDao.insertAssignment(connection, roundId, reviewerId, adminId, false);
+            notificationService.notify(connection, reviewerId,
+                    NotificationService.REVIEW_ASSIGNED,
+                    "新的评审任务",
+                    "论文 " + paper.getPaperNo() + " 已分配给您评审，方案发布后可查看。",
+                    NotificationService.RELATED_PAPER, paperId);
             return null;
         });
 
@@ -211,6 +232,13 @@ public class AdminReviewPlanService {
             paperStatusHistoryDao.insert(
                     connection, paperId, PAPER_SUBMITTED, PAPER_UNDER_REVIEW,
                     adminId, "发布评审方案");
+            for (Long reviewerId : adminReviewPlanDao.findAssignedReviewers(connection, roundId)) {
+                notificationService.notify(connection, reviewerId,
+                        NotificationService.ROUND_PUBLISHED,
+                        "评审方案已发布",
+                        "论文 " + paper.getPaperNo() + " 的评审方案已发布，请及时提交评审。",
+                        NotificationService.RELATED_PAPER, paperId);
+            }
             return null;
         });
 
@@ -258,11 +286,15 @@ public class AdminReviewPlanService {
         candidate.setAssigned(assigned);
         boolean authorConflict = candidate.isAuthorEmailConflict();
         boolean submitterConflict = candidate.isSubmitterEmailConflict();
+        boolean declaredConflict = candidate.isDeclaredConflict();
         boolean loadFull = candidate.getCurrentLoad() >= candidate.getMaxPapers();
-        candidate.setEligible(!assigned && !authorConflict && !submitterConflict && !loadFull);
+        candidate.setEligible(!assigned && !authorConflict && !submitterConflict
+                && !declaredConflict && !loadFull);
 
         if (assigned) {
             candidate.setReason("已分配");
+        } else if (declaredConflict) {
+            candidate.setReason("已声明利益冲突");
         } else if (authorConflict) {
             candidate.setReason("与作者邮箱冲突");
         } else if (submitterConflict) {
@@ -275,19 +307,45 @@ public class AdminReviewPlanService {
         candidate.setScore(score(candidate));
     }
 
+    /**
+     * 评分：研究方向 60 + 竞标 20 + 负载 20。
+     * 未竞标按 NEUTRAL 处理；声明冲突已在 eligible 阶段硬排除。
+     */
     private double score(AdminCandidateItem candidate) {
-        double keywordScore = Math.min(candidate.getKeywordMatches(), 3) / 3.0 * 70;
+        double keywordScore = Math.min(candidate.getKeywordMatches(), 3) / 3.0 * 60;
+        double bidScore = bidScore(candidate.getBidPreference());
         double loadScore = candidate.getMaxPapers() > 0
                 ? Math.max(0, candidate.getMaxPapers() - candidate.getCurrentLoad())
-                * 30.0 / candidate.getMaxPapers()
+                * 20.0 / candidate.getMaxPapers()
                 : 0;
-        return Math.round((keywordScore + loadScore) * 100.0) / 100.0;
+        candidate.setKeywordScore(round(keywordScore));
+        candidate.setBidScore(round(bidScore));
+        candidate.setLoadScore(round(loadScore));
+        return round(keywordScore + bidScore + loadScore);
+    }
+
+    private double bidScore(String preference) {
+        if ("EAGER".equals(preference)) {
+            return 20;
+        }
+        if ("WILLING".equals(preference)) {
+            return 15;
+        }
+        if ("RELUCTANT".equals(preference)) {
+            return 0;
+        }
+        return 10; // NEUTRAL 或未竞标
+    }
+
+    private double round(double value) {
+        return Math.round(value * 100.0) / 100.0;
     }
 
     private Comparator<AdminCandidateItem> candidateComparator() {
         return Comparator
                 .comparing(AdminCandidateItem::isEligible).reversed()
                 .thenComparing(Comparator.comparingDouble(AdminCandidateItem::getScore).reversed())
+                .thenComparingInt(AdminCandidateItem::getCurrentLoad)
                 .thenComparingLong(AdminCandidateItem::getReviewerId);
     }
 

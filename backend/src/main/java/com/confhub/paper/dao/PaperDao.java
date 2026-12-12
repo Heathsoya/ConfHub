@@ -35,6 +35,9 @@ public class PaperDao {
     private static final String SQL_UPDATE_STATUS =
             "update papers set status = ?, submitted_at = CURRENT_TIMESTAMP " +
             "where id = ? and submitter_id = ? and status = 'DRAFT'";
+    private static final String SQL_UPDATE_STATUS_FROM =
+            "update papers set status = ?, submitted_at = CURRENT_TIMESTAMP " +
+            "where id = ? and submitter_id = ? and status = ?";
     private static final String SQL_DELETE_DRAFT =
             "delete from papers where id = ? and submitter_id = ? and status = 'DRAFT'";
     private static final String SQL_LIST_BASE =
@@ -163,11 +166,44 @@ public class PaperDao {
         }
     }
 
+    public java.util.List<Long> findIdsByStatus(Connection connection, String status)
+            throws SQLException {
+        java.util.List<Long> ids = new java.util.ArrayList<>();
+        try (PreparedStatement statement = connection.prepareStatement(
+                "select id from papers where status = ? order by id")) {
+            statement.setString(1, status);
+            try (ResultSet resultSet = statement.executeQuery()) {
+                while (resultSet.next()) {
+                    ids.add(resultSet.getLong(1));
+                }
+            }
+        }
+        return ids;
+    }
+
     public int updateStatus(Connection connection, long id, long submitterId, String status) throws SQLException {
         try (PreparedStatement statement = connection.prepareStatement(SQL_UPDATE_STATUS)) {
             statement.setString(1, status);
             statement.setLong(2, id);
             statement.setLong(3, submitterId);
+            return statement.executeUpdate();
+        }
+    }
+
+    /**
+     * 作者提交：允许从 DRAFT 或 REVISION_REQUESTED 进入 SUBMITTED；
+     * fromStatus 参与 WHERE，防止并发重复提交。
+     */
+    public int updateStatusFrom(Connection connection,
+                                long id,
+                                long submitterId,
+                                String fromStatus,
+                                String toStatus) throws SQLException {
+        try (PreparedStatement statement = connection.prepareStatement(SQL_UPDATE_STATUS_FROM)) {
+            statement.setString(1, toStatus);
+            statement.setLong(2, id);
+            statement.setLong(3, submitterId);
+            statement.setString(4, fromStatus);
             return statement.executeUpdate();
         }
     }

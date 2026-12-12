@@ -29,6 +29,9 @@ import NoticesView from '../views/NoticesView.vue'
 import AttendeeRegisterView from '../views/AttendeeRegisterView.vue'
 import AdminContentView from '../views/AdminContentView.vue'
 import AdminRegistrationsView from '../views/AdminRegistrationsView.vue'
+import AdminAssignmentPolicyView from '../views/AdminAssignmentPolicyView.vue'
+import NotificationsView from '../views/NotificationsView.vue'
+import ReviewerBiddingView from '../views/ReviewerBiddingView.vue'
 
 const router = createRouter({
   history: createWebHistory(),
@@ -67,6 +70,18 @@ const router = createRouter({
       name: 'reviewer-workbench',
       component: ReviewerWorkbenchView,
       meta: { requiresAuth: true, roles: ['REVIEWER'] }
+    },
+    {
+      path: '/reviewer/bidding',
+      name: 'reviewer-bidding',
+      component: ReviewerBiddingView,
+      meta: { requiresAuth: true, roles: ['REVIEWER'] }
+    },
+    {
+      path: '/notifications',
+      name: 'notifications',
+      component: NotificationsView,
+      meta: { requiresAuth: true }
     },
     {
       path: '/reviewer/assignments/:id',
@@ -156,6 +171,12 @@ const router = createRouter({
       path: '/admin/registrations',
       name: 'admin-registrations',
       component: AdminRegistrationsView,
+      meta: { requiresAuth: true, roles: ['ADMIN'] }
+    },
+    {
+      path: '/admin/assignment-policy',
+      name: 'admin-assignment-policy',
+      component: AdminAssignmentPolicyView,
       meta: { requiresAuth: true, roles: ['ADMIN'] }
     },
     { path: '/:pathMatch(.*)*', redirect: '/' }

@@ -92,7 +92,7 @@ public class PublicContentDao {
     public List<NoticeItem> findNotices(Connection connection, boolean urgentOnly)
             throws SQLException {
         String sql = "select id, title, content, publisher, is_urgent, valid_from, valid_until, " +
-                "pdf_path, created_at from notices" + SQL_NOTICE_VALID
+                "pdf_path, created_at, updated_at from notices" + SQL_NOTICE_VALID
                 + (urgentOnly ? " and is_urgent = true" : "")
                 + " order by is_urgent desc, created_at desc, id desc";
         List<NoticeItem> items = new ArrayList<>();
@@ -110,7 +110,8 @@ public class PublicContentDao {
                         resultSet.getTimestamp("valid_until"),
                         resultSet.getString("pdf_path") == null
                                 ? null : "/api/public/notices/" + id + "/pdf",
-                        resultSet.getTimestamp("created_at")));
+                        resultSet.getTimestamp("created_at"),
+                        resultSet.getTimestamp("updated_at")));
             }
         }
         return items;
@@ -139,8 +140,7 @@ public class PublicContentDao {
     }
 
     public List<TopicItem> findTopics(Connection connection) throws SQLException {
-        String sql = "select t.id, t.name, t.description, t.display_order, " +
-                "(select count(*) from reports r where r.topic_id = t.id) as report_count " +
+        String sql = "select t.id, t.name, t.description, t.display_order, t.report_count " +
                 "from topics t order by t.display_order, t.id";
         List<TopicItem> items = new ArrayList<>();
         try (PreparedStatement statement = connection.prepareStatement(sql);

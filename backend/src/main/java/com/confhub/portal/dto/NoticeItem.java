@@ -11,5 +11,6 @@ public record NoticeItem(
         Timestamp validFrom,
         Timestamp validUntil,
         String pdfUrl,
-        Timestamp createdAt) {
+        Timestamp createdAt,
+        Timestamp updatedAt) {
 }

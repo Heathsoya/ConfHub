@@ -12,6 +12,13 @@
         <el-button text @click="router.push('/attendee-register')">报名</el-button>
         <el-divider direction="vertical" />
         <template v-if="auth.isLoggedIn">
+          <el-badge
+            :value="notificationStore.unreadCount"
+            :hidden="notificationStore.unreadCount === 0"
+            :max="99"
+          >
+            <el-button text @click="router.push('/notifications')">通知</el-button>
+          </el-badge>
           <span class="user-email">{{ auth.user.email }}</span>
           <el-tag v-for="role in auth.roles" :key="role" size="small" type="info">
             {{ roleLabel(role) }}
@@ -20,10 +27,12 @@
           <el-button text @click="router.push('/papers')">我的论文</el-button>
           <el-button text @click="router.push('/profile')">个人资料</el-button>
           <el-button v-if="auth.roles.includes('REVIEWER')" text @click="router.push('/reviewer/workbench')">评审工作台</el-button>
+          <el-button v-if="auth.roles.includes('REVIEWER')" text @click="router.push('/reviewer/bidding')">竞标</el-button>
           <el-button v-if="auth.roles.includes('REVIEWER')" text @click="router.push('/reviewer/profile')">评审资料</el-button>
           <el-button v-if="auth.isAdmin" text @click="router.push('/admin/papers')">论文管理</el-button>
           <el-button v-if="auth.isAdmin" text @click="router.push('/admin/content')">内容管理</el-button>
           <el-button v-if="auth.isAdmin" text @click="router.push('/admin/registrations')">报名管理</el-button>
+          <el-button v-if="auth.isAdmin" text @click="router.push('/admin/assignment-policy')">自动分配</el-button>
           <el-button v-if="auth.isAdmin" text @click="router.push('/admin/stats')">统计</el-button>
           <el-button v-if="auth.isAdmin" text @click="router.push('/admin/alerts')">提醒</el-button>
           <el-button v-if="auth.isAdmin" text @click="router.push('/admin/experts')">报告专家</el-button>
@@ -45,11 +54,27 @@
 </template>
 
 <script setup>
-import { useRouter } from 'vue-router'
+import { watch } from 'vue'
+import { useRoute, useRouter } from 'vue-router'
 import { useAuthStore } from './stores/auth'
+import { useNotificationStore } from './stores/notifications'
 
 const router = useRouter()
+const route = useRoute()
 const auth = useAuthStore()
+const notificationStore = useNotificationStore()
+
+watch(
+  () => [auth.isLoggedIn, route.fullPath],
+  () => {
+    if (auth.isLoggedIn) {
+      notificationStore.refresh()
+    } else {
+      notificationStore.clear()
+    }
+  },
+  { immediate: true }
+)
 
 const roleLabels = {
   ADMIN: '管理员',
@@ -64,6 +89,7 @@ function roleLabel(role) {
 
 async function handleLogout() {
   await auth.logout()
+  notificationStore.clear()
   router.push('/login')
 }
 </script>

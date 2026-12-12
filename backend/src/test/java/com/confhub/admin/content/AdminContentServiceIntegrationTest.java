@@ -101,15 +101,15 @@ class AdminContentServiceIntegrationTest {
     @Test
     void topicCrudWorks() {
         adminContentService.createTopic(new TopicRequest(
-                "TEST_ADMIN_专题", "TEST_ADMIN_专题简介", 1));
+                "TEST_ADMIN_专题", "TEST_ADMIN_专题简介", 3, 1));
         var topic = adminContentService.listTopics().stream()
                 .filter(item -> item.name().equals("TEST_ADMIN_专题"))
                 .findFirst()
                 .orElseThrow();
-        assertEquals(0, topic.reportCount());
+        assertEquals(3, topic.reportCount());
 
         adminContentService.updateTopic(topic.id(), new TopicRequest(
-                "TEST_ADMIN_专题修改", "TEST_ADMIN_专题简介2", 2));
+                "TEST_ADMIN_专题修改", "TEST_ADMIN_专题简介2", 4, 2));
         assertTrue(adminContentService.listTopics().stream()
                 .anyMatch(item -> item.name().equals("TEST_ADMIN_专题修改")));
 

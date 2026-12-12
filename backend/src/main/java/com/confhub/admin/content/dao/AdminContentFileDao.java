@@ -21,7 +21,7 @@ public class AdminContentFileDao {
 
     public List<NoticeItem> findAllNotices(Connection connection) throws SQLException {
         String sql = "select id, title, content, publisher, is_urgent, valid_from, valid_until, " +
-                "pdf_path, created_at from notices order by created_at desc, id desc";
+                "pdf_path, created_at, updated_at from notices order by created_at desc, id desc";
         List<NoticeItem> items = new ArrayList<>();
         try (PreparedStatement statement = connection.prepareStatement(sql);
              ResultSet resultSet = statement.executeQuery()) {
@@ -37,7 +37,8 @@ public class AdminContentFileDao {
                         resultSet.getTimestamp("valid_until"),
                         resultSet.getString("pdf_path") == null
                                 ? null : "/api/public/notices/" + id + "/pdf",
-                        resultSet.getTimestamp("created_at")));
+                        resultSet.getTimestamp("created_at"),
+                        resultSet.getTimestamp("updated_at")));
             }
         }
         return items;

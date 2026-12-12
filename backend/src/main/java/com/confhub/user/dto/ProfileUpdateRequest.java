@@ -46,6 +46,9 @@ public class ProfileUpdateRequest {
     @Size(max = 2000, message = "个人简介长度不能超过 2000")
     private String bio;
 
+    @Size(max = 500, message = "照片地址长度不能超过 500")
+    private String photoPath;
+
     public String getRealName() {
         return realName;
     }
@@ -132,5 +135,13 @@ public class ProfileUpdateRequest {
 
     public void setBio(String bio) {
         this.bio = bio;
+    }
+
+    public String getPhotoPath() {
+        return photoPath;
+    }
+
+    public void setPhotoPath(String photoPath) {
+        this.photoPath = photoPath;
     }
 }

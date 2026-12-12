@@ -125,7 +125,11 @@ class AdminReviewPlanServiceIntegrationTest {
 
         AdminCandidateItem strongItem = findCandidate(round, strong);
         assertEquals(3, strongItem.getKeywordMatches());
-        assertEquals(100.0, strongItem.getScore());
+        // 关键词 60 + 未竞标按 NEUTRAL 10 + 负载 20 = 90
+        assertEquals(90.0, strongItem.getScore());
+        assertEquals(60.0, strongItem.getKeywordScore());
+        assertEquals(10.0, strongItem.getBidScore());
+        assertEquals(20.0, strongItem.getLoadScore());
         assertTrue(strongItem.isEligible());
 
         AdminCandidateItem weakItem = findCandidate(round, weak);

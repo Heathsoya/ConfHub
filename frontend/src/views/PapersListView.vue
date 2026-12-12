@@ -21,6 +21,7 @@
       <el-select v-model="status" placeholder="全部状态" clearable @change="load">
         <el-option label="草稿" value="DRAFT" />
         <el-option label="已提交" value="SUBMITTED" />
+        <el-option label="待提交修改稿" value="REVISION_REQUESTED" />
       </el-select>
       <el-button :loading="loading" @click="load">搜索</el-button>
     </div>
@@ -128,6 +129,7 @@ function displayText(value) {
 function statusType(code) {
   if (code === 'DRAFT') return 'warning'
   if (code === 'SUBMITTED') return 'primary'
+  if (code === 'REVISION_REQUESTED') return 'warning'
   if (code === 'ACCEPTED') return 'success'
   if (code === 'REJECTED') return 'danger'
   return 'info'

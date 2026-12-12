@@ -20,7 +20,7 @@
       type="textarea"
       :rows="14"
       class="json-input"
-      placeholder='[{"name":"张三","email":"reviewer1@example.com","maxPapers":5,"keywords":[{"keywordZh":"数据库","keywordEn":"Database"}]}]'
+      placeholder='[{"name":"张三","email":"reviewer1@example.com","gender":"MALE","workUnit":"XX大学ZZ学院","postalCode":"510000","photoPath":"https://example.com/photo.jpg","maxPapers":5,"keywords":[{"keywordZh":"数据库","keywordEn":"Database"}]}]'
     />
 
     <div class="actions">
@@ -62,6 +62,7 @@ const sample = [
     postalCode: '510000',
     personalWebsite: '',
     bio: '研究方向：数据库系统',
+    photoPath: 'https://example.com/photo.jpg',
     maxPapers: 5,
     keywords: [
       { keywordZh: '数据库', keywordEn: 'Database' },

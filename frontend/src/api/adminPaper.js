@@ -7,6 +7,10 @@ export const getAdminPaper = (id) => http.get(`/admin/papers/${id}`)
 export const decideAdminPaper = (id, data) =>
   http.post(`/admin/papers/${id}/decision`, data)
 
+// 评审意见返回后要求作者修改；作者重新提交后才能创建下一轮
+export const requestPaperRevision = (id, comment = '') =>
+  http.post(`/admin/papers/${id}/request-revision`, { comment })
+
 // 管理员文件直链：预览/下载论文正文或补充文件
 export const adminPaperFileUrl = (paperId, fileId, download = false) =>
   `/api/admin/papers/${paperId}/files/${fileId}${download ? '?download=true' : ''}`

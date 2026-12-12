@@ -184,7 +184,7 @@ public class AdminAccountService {
                     : request.getName().trim();
 
             userRoleDao.insert(connection, user.getId(), ROLE_SPEAKER);
-            long expertId = expertDao.insert(connection, user.getId(), EXPERT_TYPE_KEYNOTE, expertName, displayOrder);
+            long expertId = insertSpeakerExpert(connection, user.getId(), expertName, request, displayOrder);
             if (existingProfile == null) {
                 userProfileDao.insertFull(connection, toProfile(user.getId(), request));
             }
@@ -195,9 +195,25 @@ public class AdminAccountService {
         long userId = userDao.insert(connection, email, passwordService.hash(rawPassword));
         userRoleDao.insert(connection, userId, ROLE_SPEAKER);
         userProfileDao.insertFull(connection, toProfile(userId, request));
-        long expertId = expertDao.insert(connection, userId, EXPERT_TYPE_KEYNOTE, request.getName().trim(), displayOrder);
+        long expertId = insertSpeakerExpert(connection, userId, request.getName().trim(), request, displayOrder);
         mailService.sendAccountPassword(connection, email, rawPassword, userId, "SPEAKER_ACCOUNT");
         return buildExpertItem(connection, expertId, userId, email, displayOrder, request.getName().trim());
+    }
+
+    private long insertSpeakerExpert(Connection connection,
+                                     long userId,
+                                     String name,
+                                     SpeakerCreateRequest request,
+                                     int displayOrder) throws SQLException {
+        return expertDao.insertFull(connection, userId, EXPERT_TYPE_KEYNOTE, name,
+                blankToNull(request.getGender()),
+                blankToNull(request.getWorkUnit()),
+                blankToNull(request.getAddress()),
+                blankToNull(request.getPostalCode()),
+                blankToNull(request.getPersonalWebsite()),
+                blankToNull(request.getBio()),
+                blankToNull(request.getPhotoPath()),
+                displayOrder);
     }
 
     public List<ExpertListItem> listSpeakers() {
@@ -304,6 +320,7 @@ public class AdminAccountService {
         profile.setPostalCode(blankToNull(item.getPostalCode()));
         profile.setPersonalWebsite(blankToNull(item.getPersonalWebsite()));
         profile.setBio(blankToNull(item.getBio()));
+        profile.setPhotoPath(blankToNull(item.getPhotoPath()));
         return profile;
     }
 

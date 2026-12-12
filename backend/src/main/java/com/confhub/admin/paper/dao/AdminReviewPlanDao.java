@@ -33,7 +33,8 @@ public class AdminReviewPlanDao {
     private static final String SQL_CANDIDATES =
             "select c.reviewer_id, c.reviewer_name, c.email, c.reviewer_work_unit, c.max_papers, " +
             "c.keyword_matches, c.author_email_conflict, c.submitter_email_conflict, " +
-            "c.same_unit_hint, coalesce(l.load_count, 0) as current_load " +
+            "c.same_unit_hint, c.bid_preference, c.declared_conflict, " +
+            "coalesce(l.load_count, 0) as current_load " +
             "from v_paper_reviewer_candidates c " +
             "left join (select reviewer_id, count(*) as load_count " +
             "           from review_assignments " +
@@ -206,6 +207,8 @@ public class AdminReviewPlanDao {
         item.setAuthorEmailConflict(resultSet.getBoolean("author_email_conflict"));
         item.setSubmitterEmailConflict(resultSet.getBoolean("submitter_email_conflict"));
         item.setSameUnitHint(resultSet.getBoolean("same_unit_hint"));
+        item.setBidPreference(resultSet.getString("bid_preference"));
+        item.setDeclaredConflict(resultSet.getBoolean("declared_conflict"));
         item.setCurrentLoad(resultSet.getInt("current_load"));
         return item;
     }

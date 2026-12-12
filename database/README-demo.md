@@ -9,11 +9,13 @@
 |---|---|
 | `demo_data.sql` | 会议信息/CFP、重要日期、专题、主办协办、内容专家、报告、日程、通知、4 条参会报名 |
 | `demo_academic.sql` | 3 个作者、10 个评审、20 篇论文、作者/单位/关键词/文件、15 个评审轮次、30 条分配、24 条评审、决定、状态历史、2 条提醒 |
+| `demo_m7.sql` | 15 条竞标、2 条 COI、8 条站内通知（管理员 5 条未读） |
+| `demo_m8_states.sql` | 把 D02 置为“待提交修改稿”，补修改通知和 reviewer06 待评审通知 |
 | `demo_assets/ConfHub-Demo-Paper.pdf` | 所有演示论文共用的占位正文，用于预览和下载 |
 
 ## 2. 前置条件
 
-`schema.sql`、`seed.sql`、`triggers.sql` 和 `V001`–`V005` 已执行。脚本本身不创建函数，可直接用应用账号 `confhub_app` 执行。
+`schema.sql`、`seed.sql`、`triggers.sql` 和 `V001`–`V009` 已执行。脚本本身不创建函数；`V009` 需 `omm` 执行，其余可用应用账号 `confhub_app`。
 
 ## 3. 应用步骤
 
@@ -30,6 +32,8 @@ cp database/demo_assets/ConfHub-Demo-Paper.pdf \
 ```bash
 docker cp database/demo_data.sql     opengauss:/tmp/demo_data.sql
 docker cp database/demo_academic.sql opengauss:/tmp/demo_academic.sql
+docker cp database/demo_m7.sql       opengauss:/tmp/demo_m7.sql
+docker cp database/demo_m8_states.sql opengauss:/tmp/demo_m8_states.sql
 
 docker exec opengauss bash -lc '
   export LD_LIBRARY_PATH=/usr/local/opengauss/lib:$LD_LIBRARY_PATH
@@ -37,6 +41,10 @@ docker exec opengauss bash -lc '
     -W "你的数据库密码" -v ON_ERROR_STOP=1 -f /tmp/demo_data.sql
   /usr/local/opengauss/bin/gsql -U confhub_app -d confhub -p 5432 \
     -W "你的数据库密码" -v ON_ERROR_STOP=1 -f /tmp/demo_academic.sql
+  /usr/local/opengauss/bin/gsql -U confhub_app -d confhub -p 5432 \
+    -W "你的数据库密码" -v ON_ERROR_STOP=1 -f /tmp/demo_m7.sql
+  /usr/local/opengauss/bin/gsql -U confhub_app -d confhub -p 5432 \
+    -W "你的数据库密码" -v ON_ERROR_STOP=1 -f /tmp/demo_m8_states.sql
 '
 ```
 

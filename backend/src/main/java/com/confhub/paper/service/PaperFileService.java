@@ -69,7 +69,7 @@ public class PaperFileService {
         PaperFile oldMain = jdbcHelper.withConnection(connection -> {
             Paper paper = paperDao.findByIdAndSubmitter(connection, paperId, userId)
                     .orElseThrow(() -> new BusinessException(404, "论文不存在"));
-            requireDraft(paper);
+            requireEditable(paper);
             return TYPE_MAIN.equals(type)
                     ? paperFileDao.findMainByPaper(connection, paperId).orElse(null)
                     : null;
@@ -88,7 +88,7 @@ public class PaperFileService {
             saved = jdbcHelper.inTransaction(connection -> {
                 Paper paper = paperDao.findByIdAndSubmitter(connection, paperId, userId)
                         .orElseThrow(() -> new BusinessException(404, "论文不存在"));
-                requireDraft(paper);
+                requireEditable(paper);
 
                 if (TYPE_MAIN.equals(type)) {
                     paperFileDao.deleteMainByPaper(connection, paperId);
@@ -150,7 +150,7 @@ public class PaperFileService {
         PaperFile file = jdbcHelper.withConnection(connection -> {
             Paper paper = paperDao.findByIdAndSubmitter(connection, paperId, userId)
                     .orElseThrow(() -> new BusinessException(404, "论文不存在"));
-            requireDraft(paper);
+            requireEditable(paper);
             return paperFileDao.findByIdAndPaper(connection, fileId, paperId)
                     .orElseThrow(() -> new BusinessException(404, "文件不存在"));
         });
@@ -158,7 +158,7 @@ public class PaperFileService {
         jdbcHelper.inTransaction(connection -> {
             Paper paper = paperDao.findByIdAndSubmitter(connection, paperId, userId)
                     .orElseThrow(() -> new BusinessException(404, "论文不存在"));
-            requireDraft(paper);
+            requireEditable(paper);
             if (paperFileDao.deleteById(connection, fileId, paperId) == 0) {
                 throw new BusinessException(404, "文件不存在");
             }
@@ -183,9 +183,14 @@ public class PaperFileService {
         return type;
     }
 
-    private void requireDraft(Paper paper) {
-        if (!"DRAFT".equals(paper.getStatus())) {
-            throw new BusinessException(409, "只有草稿可以修改文件");
+    /**
+     * 草稿和“待提交修改稿”阶段允许增删/替换文件；
+     * 其他状态（送审中、意见已返回、已决定）只读。
+     */
+    private void requireEditable(Paper paper) {
+        String status = paper.getStatus();
+        if (!"DRAFT".equals(status) && !"REVISION_REQUESTED".equals(status)) {
+            throw new BusinessException(409, "只有草稿或待提交修改稿可以修改文件");
         }
     }
 

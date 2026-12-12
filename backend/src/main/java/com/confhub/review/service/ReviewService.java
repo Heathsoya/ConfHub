@@ -2,6 +2,7 @@ package com.confhub.review.service;
 
 import com.confhub.common.db.JdbcHelper;
 import com.confhub.common.exception.BusinessException;
+import com.confhub.notification.service.NotificationService;
 import com.confhub.paper.dao.PaperDao;
 import com.confhub.paper.dao.PaperStatusHistoryDao;
 import com.confhub.paper.dto.PaperDetailResponse;
@@ -65,6 +66,7 @@ public class ReviewService {
     private final PaperDao paperDao;
     private final PaperStatusHistoryDao paperStatusHistoryDao;
     private final PaperService paperService;
+    private final NotificationService notificationService;
 
     public ReviewService(JdbcHelper jdbcHelper,
                          ReviewAssignmentDao reviewAssignmentDao,
@@ -72,7 +74,8 @@ public class ReviewService {
                          ReviewDao reviewDao,
                          PaperDao paperDao,
                          PaperStatusHistoryDao paperStatusHistoryDao,
-                         PaperService paperService) {
+                         PaperService paperService,
+                         NotificationService notificationService) {
         this.jdbcHelper = jdbcHelper;
         this.reviewAssignmentDao = reviewAssignmentDao;
         this.reviewRoundDao = reviewRoundDao;
@@ -80,6 +83,7 @@ public class ReviewService {
         this.paperDao = paperDao;
         this.paperStatusHistoryDao = paperStatusHistoryDao;
         this.paperService = paperService;
+        this.notificationService = notificationService;
     }
 
     public List<ReviewWorkbenchItem> workbench(long reviewerId) {
@@ -150,6 +154,12 @@ public class ReviewService {
                 throw new BusinessException(409, "该评审已提交");
             }
 
+            notificationService.notifyAdmins(connection,
+                    NotificationService.REVIEW_SUBMITTED,
+                    "评审意见已提交",
+                    "论文 " + paper.getPaperNo() + " 收到一份评审意见。",
+                    NotificationService.RELATED_PAPER, paper.getId());
+
             int pending = reviewAssignmentDao.countNotSubmitted(connection, assignment.getRoundId());
             if (pending == 0) {
                 if (reviewRoundDao.complete(connection, assignment.getRoundId()) == 0) {
@@ -161,6 +171,16 @@ public class ReviewService {
                 }
                 paperStatusHistoryDao.insert(connection, assignment.getPaperId(),
                         PAPER_UNDER_REVIEW, PAPER_REVIEW_RETURNED, reviewerId, "全部评审已提交");
+                notificationService.notify(connection, paper.getSubmitterId(),
+                        NotificationService.REVIEW_RETURNED,
+                        "评审意见已返回",
+                        "论文 " + paper.getPaperNo() + " 的全部评审意见已返回，请等待录用决定。",
+                        NotificationService.RELATED_PAPER, paper.getId());
+                notificationService.notifyAdmins(connection,
+                        NotificationService.REVIEW_RETURNED,
+                        "论文评审已返回",
+                        "论文 " + paper.getPaperNo() + " 的评审意见已全部返回，请做出决定。",
+                        NotificationService.RELATED_PAPER, paper.getId());
             }
 
             return reviewDao.findByAssignment(connection, assignmentId).orElse(review);

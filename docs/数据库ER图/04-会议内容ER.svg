@@ -1,0 +1,146 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1760" height="960" viewBox="0 0 1760 960">
+  <defs>
+    <style>
+      text { font-family: "Microsoft YaHei", "Noto Sans CJK SC", sans-serif; fill: #263238; }
+      .title { font-size: 32px; font-weight: 700; }
+      .subtitle { font-size: 16px; fill: #607d8b; }
+      .entity-title { font-size: 17px; font-weight: 700; fill: #fff; font-family: Consolas, "Microsoft YaHei", monospace; }
+      .entity-subtitle { font-size: 13px; fill: #546e7a; }
+      .field { font-size: 13px; fill: #37474f; font-family: Consolas, "Microsoft YaHei", monospace; }
+      .relationship { font-size: 13px; font-weight: 700; fill: #37474f; }
+      .cardinality { font-size: 15px; font-weight: 700; fill: #1e88e5; paint-order: stroke; stroke: #f7f9fb; stroke-width: 5px; }
+      .note { font-size: 14px; fill: #455a64; }
+      .badge { font-size: 11px; font-weight: 700; fill: #37474f; }
+      .edge { fill: none; stroke-width: 2; }
+      .dashed { stroke-dasharray: 8 6; }
+    </style>
+    <filter id="shadow" x="-20%" y="-20%" width="140%" height="140%">
+      <feDropShadow dx="0" dy="3" stdDeviation="3" flood-color="#000000" flood-opacity="0.10"/>
+    </filter>
+  </defs>
+  <rect width="1760" height="960" fill="#f7f9fb"/>
+  <text x="55" y="52" class="title">ER 图 4：会议内容</text>
+  <text x="55" y="82" class="subtitle">8 张表中，只有 reports 与其他表存在数据库外键；其余 6 张为独立内容实体</text>
+  
+    
+    <g filter="url(#shadow)">
+      <rect x="160" y="310" width="280" height="120" rx="12" fill="#fff" stroke="#7b1fa2" stroke-width="2"/>
+      <path d="M 172 310 H 428 Q 440 310 440 322 V 348 H 160 V 322 Q 160 310 172 310 Z"
+            fill="#7b1fa2" opacity="0.96"/>
+      <text x="176" y="335" class="entity-title">topics</text>
+      <text x="176" y="362" class="entity-subtitle">会议专题</text>
+      <text x="176" y="371" class="field">PK id</text><text x="176" y="393" class="field">name / description</text><text x="176" y="415" class="field">report_count</text>
+      
+    </g>
+    
+    <g filter="url(#shadow)">
+      <rect x="760" y="330" width="330" height="150" rx="12" fill="#fff" stroke="#7b1fa2" stroke-width="2"/>
+      <path d="M 772 330 H 1078 Q 1090 330 1090 342 V 368 H 760 V 342 Q 760 330 772 330 Z"
+            fill="#7b1fa2" opacity="0.96"/>
+      <text x="776" y="355" class="entity-title">reports</text>
+      <text x="776" y="382" class="entity-subtitle">主题报告/专题报告</text>
+      <text x="776" y="391" class="field">PK id</text><text x="776" y="413" class="field">FK topic_id → topics（可空）</text><text x="776" y="435" class="field">FK expert_id → experts</text><text x="776" y="457" class="field">title / start_at / ppt_path</text>
+      
+    </g>
+    
+    <g filter="url(#shadow)">
+      <rect x="1280" y="310" width="290" height="120" rx="12" fill="#fff" stroke="#1565c0" stroke-width="2"/>
+      <path d="M 1292 310 H 1558 Q 1570 310 1570 322 V 348 H 1280 V 322 Q 1280 310 1292 310 Z"
+            fill="#1565c0" opacity="0.96"/>
+      <text x="1296" y="335" class="entity-title">experts</text>
+      <text x="1296" y="362" class="entity-subtitle">报告人</text>
+      <text x="1296" y="371" class="field">PK id</text><text x="1296" y="393" class="field">user_id / expert_type</text><text x="1296" y="415" class="field">name / work_unit</text>
+      
+    </g>
+    
+    <path d="M 440 370 L 760 390" class="edge" stroke="#607d8b"/>
+    
+    <polygon points="600,349 659,380 600,411 541,380" fill="#fffde7" stroke="#607d8b" stroke-width="2"/>
+    <text x="600" y="385" text-anchor="middle" class="relationship">包含报告</text>
+    <text x="448" y="360" class="cardinality">1</text>
+    <text x="747" y="382" class="cardinality">N</text>
+    
+    <path d="M 1280 370 L 1090 390" class="edge" stroke="#607d8b"/>
+    
+    <polygon points="1185,349 1244,380 1185,411 1126,380" fill="#fffde7" stroke="#607d8b" stroke-width="2"/>
+    <text x="1185" y="385" text-anchor="middle" class="relationship">专家作报告</text>
+    <text x="1272" y="360" class="cardinality">1</text>
+    <text x="1097" y="382" class="cardinality">N</text>
+
+    
+    <g filter="url(#shadow)">
+      <rect x="80" y="560" width="280" height="105" rx="12" fill="#fff" stroke="#7b1fa2" stroke-width="2"/>
+      <path d="M 92 560 H 348 Q 360 560 360 572 V 598 H 80 V 572 Q 80 560 92 560 Z"
+            fill="#7b1fa2" opacity="0.96"/>
+      <text x="96" y="585" class="entity-title">conference_info</text>
+      <text x="96" y="612" class="entity-subtitle">会议基本信息</text>
+      <text x="96" y="621" class="field">PK id（固定为 1）</text><text x="96" y="643" class="field">name / introduction / cfp_text</text><text x="96" y="665" class="field">venue / contact</text>
+      
+    </g>
+    
+    <g filter="url(#shadow)">
+      <rect x="400" y="560" width="280" height="105" rx="12" fill="#fff" stroke="#7b1fa2" stroke-width="2"/>
+      <path d="M 412 560 H 668 Q 680 560 680 572 V 598 H 400 V 572 Q 400 560 412 560 Z"
+            fill="#7b1fa2" opacity="0.96"/>
+      <text x="416" y="585" class="entity-title">important_dates</text>
+      <text x="416" y="612" class="entity-subtitle">重要日期</text>
+      <text x="416" y="621" class="field">PK id · UQ code</text><text x="416" y="643" class="field">title / start_at / end_at</text>
+      
+    </g>
+    
+    <g filter="url(#shadow)">
+      <rect x="720" y="560" width="280" height="105" rx="12" fill="#fff" stroke="#7b1fa2" stroke-width="2"/>
+      <path d="M 732 560 H 988 Q 1000 560 1000 572 V 598 H 720 V 572 Q 720 560 732 560 Z"
+            fill="#7b1fa2" opacity="0.96"/>
+      <text x="736" y="585" class="entity-title">materials</text>
+      <text x="736" y="612" class="entity-subtitle">会议资料</text>
+      <text x="736" y="621" class="field">PK id</text><text x="736" y="643" class="field">title / file_name / file_size</text>
+      
+    </g>
+    
+    <g filter="url(#shadow)">
+      <rect x="1040" y="560" width="280" height="105" rx="12" fill="#fff" stroke="#7b1fa2" stroke-width="2"/>
+      <path d="M 1052 560 H 1308 Q 1320 560 1320 572 V 598 H 1040 V 572 Q 1040 560 1052 560 Z"
+            fill="#7b1fa2" opacity="0.96"/>
+      <text x="1056" y="585" class="entity-title">notices</text>
+      <text x="1056" y="612" class="entity-subtitle">会议通知</text>
+      <text x="1056" y="621" class="field">PK id</text><text x="1056" y="643" class="field">title / valid_from / valid_until</text><text x="1056" y="665" class="field">pdf_path</text>
+      
+    </g>
+    
+    <g filter="url(#shadow)">
+      <rect x="190" y="760" width="280" height="105" rx="12" fill="#fff" stroke="#7b1fa2" stroke-width="2"/>
+      <path d="M 202 760 H 458 Q 470 760 470 772 V 798 H 190 V 772 Q 190 760 202 760 Z"
+            fill="#7b1fa2" opacity="0.96"/>
+      <text x="206" y="785" class="entity-title">organizers</text>
+      <text x="206" y="812" class="entity-subtitle">主办/协办单位</text>
+      <text x="206" y="821" class="field">PK id</text><text x="206" y="843" class="field">name / organizer_type</text><text x="206" y="865" class="field">logo_path / website_url</text>
+      
+    </g>
+    
+    <g filter="url(#shadow)">
+      <rect x="760" y="760" width="280" height="105" rx="12" fill="#fff" stroke="#7b1fa2" stroke-width="2"/>
+      <path d="M 772 760 H 1028 Q 1040 760 1040 772 V 798 H 760 V 772 Q 760 760 772 760 Z"
+            fill="#7b1fa2" opacity="0.96"/>
+      <text x="776" y="785" class="entity-title">schedule_items</text>
+      <text x="776" y="812" class="entity-subtitle">会议日程与住宿</text>
+      <text x="776" y="821" class="field">PK id</text><text x="776" y="843" class="field">item_date / start_time</text><text x="776" y="865" class="field">title / item_type / location</text>
+      
+    </g>
+
+    <rect x="1120" y="710" width="570" height="225" rx="14" fill="#fff" stroke="#90a4ae"/>
+    <text x="1142" y="742" class="entity-title" style="fill:#37474f">这些表为什么没有箭头？</text>
+    <text x="1142" y="775" class="note">conference_info、important_dates、materials、notices、</text>
+    <text x="1142" y="801" class="note">organizers、schedule_items 是独立内容表。</text>
+    <text x="1142" y="835" class="note">它们没有外键，并不表示“没关系”或“没用”，</text>
+    <text x="1142" y="861" class="note">而是页面按业务分类分别读取它们。</text>
+    <text x="1142" y="897" class="note">只有 reports 同时引用 topics 和 experts。</text>
+  
+  <g transform="translate(55 918)">
+    <text x="0" y="0" class="note">读法：矩形=实体（数据库中的表）  菱形=关系  1/N/0..1=数量关系</text>
+    <line x1="500" y1="-5" x2="555" y2="-5" class="edge" stroke="#607d8b"/>
+    <text x="566" y="0" class="note">实线=必填</text>
+    <line x1="665" y1="-5" x2="720" y2="-5" class="edge dashed" stroke="#607d8b"/>
+    <text x="731" y="0" class="note">虚线=可空/操作人关系</text>
+  </g>
+</svg>

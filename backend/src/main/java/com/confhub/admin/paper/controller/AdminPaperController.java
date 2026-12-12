@@ -3,6 +3,7 @@ package com.confhub.admin.paper.controller;
 import com.confhub.admin.paper.dto.AdminPaperDetailResponse;
 import com.confhub.admin.paper.dto.AdminPaperListItem;
 import com.confhub.admin.paper.dto.DecisionRequest;
+import com.confhub.admin.paper.dto.RevisionRequest;
 import com.confhub.admin.paper.service.AdminPaperService;
 import com.confhub.common.api.ApiResponse;
 import com.confhub.common.api.PageResponse;
@@ -49,6 +50,15 @@ public class AdminPaperController {
             @PathVariable long id,
             @RequestBody DecisionRequest body) {
         return ApiResponse.ok(adminPaperService.decide(
+                AuthContext.requireUserId(request), id, body));
+    }
+
+    @PostMapping("/{id}/request-revision")
+    public ApiResponse<AdminPaperDetailResponse> requestRevision(
+            HttpServletRequest request,
+            @PathVariable long id,
+            @RequestBody(required = false) RevisionRequest body) {
+        return ApiResponse.ok(adminPaperService.requestRevision(
                 AuthContext.requireUserId(request), id, body));
     }
 }

@@ -2,6 +2,7 @@ package com.confhub.user.service;
 
 import com.confhub.common.db.JdbcHelper;
 import com.confhub.common.exception.BusinessException;
+import com.confhub.expert.dao.ExpertDao;
 import com.confhub.user.dao.UserProfileDao;
 import com.confhub.user.dto.ProfileResponse;
 import com.confhub.user.dto.ProfileUpdateRequest;
@@ -13,10 +14,12 @@ public class ProfileService {
 
     private final JdbcHelper jdbcHelper;
     private final UserProfileDao userProfileDao;
+    private final ExpertDao expertDao;
 
-    public ProfileService(JdbcHelper jdbcHelper, UserProfileDao userProfileDao) {
+    public ProfileService(JdbcHelper jdbcHelper, UserProfileDao userProfileDao, ExpertDao expertDao) {
         this.jdbcHelper = jdbcHelper;
         this.userProfileDao = userProfileDao;
+        this.expertDao = expertDao;
     }
 
     public ProfileResponse get(long userId) {
@@ -26,8 +29,11 @@ public class ProfileService {
     }
 
     public ProfileResponse update(long userId, ProfileUpdateRequest request) {
-        jdbcHelper.withConnection(connection -> {
-            userProfileDao.update(connection, toProfile(userId, request));
+        UserProfile profile = toProfile(userId, request);
+        jdbcHelper.inTransaction(connection -> {
+            userProfileDao.update(connection, profile);
+            // 报告专家（关联 experts 表）的公开资料同步更新
+            expertDao.syncFromProfile(connection, profile);
             return null;
         });
         return get(userId);
@@ -47,6 +53,7 @@ public class ProfileService {
         profile.setAddress(request.getAddress());
         profile.setPersonalWebsite(request.getPersonalWebsite());
         profile.setBio(request.getBio());
+        profile.setPhotoPath(request.getPhotoPath());
         return profile;
     }
 }

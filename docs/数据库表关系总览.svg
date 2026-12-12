@@ -1,0 +1,298 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="2200" height="1500" viewBox="0 0 2200 1500">
+  <defs>
+    <style>
+      text { font-family: "Microsoft YaHei", "Noto Sans CJK SC", sans-serif; fill: #263238; }
+      .title { font-size: 34px; font-weight: 700; }
+      .subtitle { font-size: 17px; fill: #546e7a; }
+      .group-title { font-size: 22px; font-weight: 700; fill: #37474f; }
+      .table-name { font-size: 16px; font-weight: 700; font-family: Consolas, "Microsoft YaHei", monospace; }
+      .table-desc { font-size: 13px; fill: #546e7a; }
+      .edge-label { font-size: 12px; fill: #607d8b; paint-order: stroke; stroke: #ffffff; stroke-width: 4px; }
+      .box { stroke-width: 1.5; }
+      .user { fill: #e3f2fd; stroke: #1565c0; }
+      .paper { fill: #fff3e0; stroke: #e65100; }
+      .review { fill: #e8f5e9; stroke: #2e7d32; }
+      .content { fill: #f3e5f5; stroke: #7b1fa2; }
+      .aux { fill: #eceff1; stroke: #546e7a; }
+      .dict { fill: #fffde7; stroke: #f9a825; }
+      .group { fill: #ffffffcc; stroke-width: 1.5; stroke-dasharray: 8 6; }
+      .fk { fill: none; stroke: #78909c; stroke-width: 1.8; marker-end: url(#arrow); }
+      .optional { fill: none; stroke: #90a4ae; stroke-width: 1.7; stroke-dasharray: 7 5; marker-end: url(#arrowGray); }
+      .standalone { fill: none; stroke: #b0bec5; stroke-width: 1.3; stroke-dasharray: 3 5; }
+    </style>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#78909c"/>
+    </marker>
+    <marker id="arrowGray" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#90a4ae"/>
+    </marker>
+    <filter id="shadow" x="-20%" y="-20%" width="140%" height="140%">
+      <feDropShadow dx="0" dy="3" stdDeviation="3" flood-color="#000000" flood-opacity="0.10"/>
+    </filter>
+  </defs>
+
+  <rect width="2200" height="1500" fill="#f7f9fb"/>
+  <text x="70" y="58" class="title">ConfHub 数据库表关系总览</text>
+  <text x="70" y="88" class="subtitle">箭头从被引用表指向引用表；实线为必填关系，虚线为可空/辅助关系。图中包含 schema.sql 的全部 33 张表。</text>
+
+  <!-- Domain backgrounds -->
+  <rect x="35" y="115" width="520" height="1035" rx="18" class="group" stroke="#64b5f6"/>
+  <text x="60" y="150" class="group-title">账号、角色与人员</text>
+
+  <rect x="585" y="115" width="560" height="1035" rx="18" class="group" stroke="#ffb74d"/>
+  <text x="610" y="150" class="group-title">论文投稿</text>
+
+  <rect x="1175" y="115" width="455" height="1035" rx="18" class="group" stroke="#81c784"/>
+  <text x="1200" y="150" class="group-title">评审流程</text>
+
+  <rect x="1660" y="115" width="500" height="1035" rx="18" class="group" stroke="#ce93d8"/>
+  <text x="1685" y="150" class="group-title">会议内容</text>
+
+  <rect x="585" y="1175" width="1575" height="275" rx="18" class="group" stroke="#90a4ae"/>
+  <text x="610" y="1210" class="group-title">辅助与独立表</text>
+
+  <!-- Edges: draw before nodes -->
+  <!-- Account relationships -->
+  <path class="fk" d="M 350 440 C 300 405, 285 175, 285 160"/>
+  <path class="fk" d="M 350 470 C 315 455, 300 285, 285 275"/>
+  <path class="fk" d="M 350 510 C 315 520, 300 385, 285 375"/>
+  <path class="fk" d="M 350 545 C 315 555, 300 475, 285 475"/>
+  <path class="optional" d="M 350 580 C 315 600, 300 575, 285 580"/>
+  <path class="optional" d="M 520 470 C 540 410, 545 210, 545 205"/>
+  <path class="optional" d="M 520 500 C 540 500, 545 305, 545 300"/>
+  <path class="optional" d="M 520 530 C 540 590, 545 405, 545 405"/>
+  <path class="optional" d="M 520 560 C 540 650, 545 505, 545 505"/>
+
+  <!-- User to paper/review relationships -->
+  <path class="fk" d="M 520 500 C 575 500, 625 505, 735 505"/>
+  <text x="585" y="492" class="edge-label">投稿 / 决定</text>
+  <path class="optional" d="M 520 590 C 680 625, 870 760, 960 875"/>
+  <text x="700" y="780" class="edge-label">状态操作人 changed_by</text>
+  <path class="optional" d="M 520 540 C 760 615, 980 380, 1190 380"/>
+  <text x="900" y="380" class="edge-label">发布人</text>
+  <path class="fk" d="M 520 480 C 760 555, 980 500, 1190 500"/>
+  <text x="885" y="520" class="edge-label">分配人 / 评审人</text>
+  <path class="fk" d="M 520 520 C 760 650, 980 745, 1190 745"/>
+  <text x="900" y="680" class="edge-label">竞标人</text>
+  <path class="fk" d="M 520 550 C 760 705, 980 840, 1190 840"/>
+  <text x="900" y="790" class="edge-label">冲突声明人</text>
+  <!-- Shared user-reference bus for auxiliary tables -->
+  <path class="optional" d="M 415 590 L 415 1158 L 1950 1158"/>
+  <path class="optional" d="M 762 1158 L 762 1250"/>
+  <path class="optional" d="M 1048 1158 L 1048 1250"/>
+  <path class="optional" d="M 1332 1158 L 1332 1250"/>
+  <path class="optional" d="M 1637 1158 L 1637 1250"/>
+  <text x="438" y="1148" class="edge-label">users 外键：邮件接收人 / 通知接收人 / 审计操作人 / 策略更新人</text>
+
+  <!-- Paper relationships -->
+  <path class="fk" d="M 765 380 C 765 410, 765 425, 765 460"/>
+  <text x="775" y="420" class="edge-label">论文类型</text>
+  <path class="fk" d="M 825 380 C 825 410, 825 425, 825 460"/>
+  <text x="835" y="420" class="edge-label">论文状态</text>
+  <path class="fk" d="M 790 580 C 790 610, 790 615, 790 640"/>
+  <text x="800" y="612" class="edge-label">包含作者</text>
+  <path class="fk" d="M 790 720 C 790 750, 790 760, 790 785"/>
+  <text x="800" y="750" class="edge-label">作者单位</text>
+  <path class="fk" d="M 860 580 C 860 620, 860 680, 860 705"/>
+  <text x="870" y="675" class="edge-label">关键词</text>
+  <path class="fk" d="M 900 580 C 930 620, 930 680, 930 705"/>
+  <text x="940" y="675" class="edge-label">文件</text>
+  <path class="fk" d="M 920 580 C 1020 650, 1020 855, 970 900"/>
+  <text x="1000" y="820" class="edge-label">状态历史</text>
+  <path class="fk" d="M 950 530 C 1050 530, 1080 380, 1190 380"/>
+  <text x="1040" y="450" class="edge-label">评审轮次</text>
+  <path class="optional" d="M 1125 262 L 1125 936 L 1080 936"/>
+  <text x="1045" y="605" class="edge-label">状态代码</text>
+  <path class="fk" d="M 950 540 C 1060 580, 1070 745, 1190 745"/>
+  <text x="1040" y="680" class="edge-label">竞标针对论文</text>
+  <path class="fk" d="M 950 550 C 1060 640, 1070 840, 1190 840"/>
+  <text x="1040" y="800" class="edge-label">避让针对论文</text>
+  <path class="fk" d="M 950 520 C 1060 620, 1070 935, 1190 940"/>
+  <text x="1040" y="910" class="edge-label">管理员提醒</text>
+
+  <!-- Review flow -->
+  <path class="fk" d="M 1400 415 C 1450 445, 1450 480, 1400 500"/>
+  <text x="1455" y="465" class="edge-label">轮次分配</text>
+  <path class="fk" d="M 1400 535 C 1450 560, 1450 595, 1400 615"/>
+  <text x="1455" y="585" class="edge-label">一份评审</text>
+
+  <!-- Content relationships -->
+  <path class="fk" d="M 1900 685 L 1900 710"/>
+  <text x="1945" y="810" class="edge-label">专题分组</text>
+  <path class="fk" d="M 167 647 L 167 1120 L 1580 1120 L 1580 742 L 1685 742"/>
+  <text x="1515" y="1108" class="edge-label">experts 是 reports 的报告人</text>
+
+  <!-- Table nodes: Account domain -->
+  <g filter="url(#shadow)">
+    <rect x="50" y="170" width="235" height="72" rx="9" class="box user"/>
+    <text x="68" y="197" class="table-name">user_roles</text>
+    <text x="68" y="222" class="table-desc">账号身份：管理员/作者/评审/报告人</text>
+
+    <rect x="50" y="275" width="235" height="72" rx="9" class="box user"/>
+    <text x="68" y="302" class="table-name">user_profiles</text>
+    <text x="68" y="327" class="table-desc">所有人的通用个人资料</text>
+
+    <rect x="50" y="375" width="235" height="72" rx="9" class="box user"/>
+    <text x="68" y="402" class="table-name">reviewer_profiles</text>
+    <text x="68" y="427" class="table-desc">评审容量与是否接单</text>
+
+    <rect x="50" y="475" width="235" height="72" rx="9" class="box user"/>
+    <text x="68" y="502" class="table-name">reviewer_keywords</text>
+    <text x="68" y="527" class="table-desc">评审专家的中英文关键词</text>
+
+    <rect x="50" y="575" width="235" height="72" rx="9" class="box user"/>
+    <text x="68" y="602" class="table-name">experts</text>
+    <text x="68" y="627" class="table-desc">主席/委员/报告专家展示信息</text>
+
+    <rect x="310" y="440" width="210" height="150" rx="13" class="box user" stroke-width="3"/>
+    <text x="333" y="480" class="table-name" style="font-size:20px">users</text>
+    <text x="333" y="508" class="table-desc">统一登录账号</text>
+    <text x="333" y="531" class="table-desc">邮箱唯一 · 密码哈希</text>
+    <text x="333" y="554" class="table-desc">所有人员关系的中心</text>
+  </g>
+
+  <!-- Dictionary + Paper domain -->
+  <g filter="url(#shadow)">
+    <rect x="640" y="190" width="230" height="72" rx="9" class="box dict"/>
+    <text x="658" y="217" class="table-name">paper_types</text>
+    <text x="658" y="242" class="table-desc">研究论文/综述/应用研究</text>
+
+    <rect x="895" y="190" width="230" height="72" rx="9" class="box dict"/>
+    <text x="913" y="217" class="table-name">paper_statuses</text>
+    <text x="913" y="242" class="table-desc">论文状态字典</text>
+
+    <rect x="735" y="460" width="225" height="120" rx="13" class="box paper" stroke-width="3"/>
+    <text x="758" y="492" class="table-name" style="font-size:20px">papers</text>
+    <text x="758" y="520" class="table-desc">论文主表</text>
+    <text x="758" y="543" class="table-desc">编号 · 标题 · 摘要 · 状态</text>
+    <text x="758" y="566" class="table-desc">投稿人 · 决定 · 定稿</text>
+
+    <rect x="645" y="640" width="220" height="72" rx="9" class="box paper"/>
+    <text x="663" y="667" class="table-name">paper_authors</text>
+    <text x="663" y="692" class="table-desc">作者顺序/并列一作/通讯作者</text>
+
+    <rect x="645" y="785" width="220" height="72" rx="9" class="box paper"/>
+    <text x="663" y="812" class="table-name">author_affiliations</text>
+    <text x="663" y="837" class="table-desc">一位作者的多个署名单位</text>
+
+    <rect x="880" y="705" width="220" height="72" rx="9" class="box paper"/>
+    <text x="898" y="732" class="table-name">paper_keywords</text>
+    <text x="898" y="757" class="table-desc">3–5 个中英文关键词</text>
+
+    <rect x="880" y="785" width="220" height="72" rx="9" class="box paper"/>
+    <text x="898" y="812" class="table-name">paper_files</text>
+    <text x="898" y="837" class="table-desc">正文 MAIN 与补充文件</text>
+
+    <rect x="860" y="900" width="220" height="72" rx="9" class="box paper"/>
+    <text x="878" y="927" class="table-name">paper_status_history</text>
+    <text x="878" y="952" class="table-desc">每次状态变化的轨迹</text>
+  </g>
+
+  <!-- Review domain -->
+  <g filter="url(#shadow)">
+    <rect x="1190" y="340" width="370" height="75" rx="9" class="box review"/>
+    <text x="1208" y="367" class="table-name">review_rounds</text>
+    <text x="1208" y="392" class="table-desc">论文评审轮次：草稿/已发布/已完成</text>
+
+    <rect x="1190" y="475" width="370" height="75" rx="9" class="box review"/>
+    <text x="1208" y="502" class="table-name">review_assignments</text>
+    <text x="1208" y="527" class="table-desc">某轮次分配给某位评审专家</text>
+
+    <rect x="1190" y="600" width="370" height="75" rx="9" class="box review"/>
+    <text x="1208" y="627" class="table-name">reviews</text>
+    <text x="1208" y="652" class="table-desc">8 项评分、录用建议和评审意见</text>
+
+    <rect x="1190" y="720" width="370" height="75" rx="9" class="box review"/>
+    <text x="1208" y="747" class="table-name">review_bids</text>
+    <text x="1208" y="772" class="table-desc">评审意愿：EAGER / WILLING / NEUTRAL / RELUCTANT</text>
+
+    <rect x="1190" y="820" width="370" height="75" rx="9" class="box review"/>
+    <text x="1208" y="847" class="table-name">review_conflicts</text>
+    <text x="1208" y="872" class="table-desc">正式利益冲突，分配时硬排除</text>
+
+    <rect x="1190" y="920" width="370" height="75" rx="9" class="box review"/>
+    <text x="1208" y="947" class="table-name">admin_alerts</text>
+    <text x="1208" y="972" class="table-desc">专家不足等待处理提醒</text>
+  </g>
+
+  <!-- Content domain -->
+  <g filter="url(#shadow)">
+    <rect x="1685" y="170" width="430" height="65" rx="9" class="box content"/>
+    <text x="1703" y="195" class="table-name">conference_info</text>
+    <text x="1703" y="219" class="table-desc">会议名称、简介、征文要求、场地、联系方式</text>
+
+    <rect x="1685" y="260" width="430" height="65" rx="9" class="box content"/>
+    <text x="1703" y="285" class="table-name">important_dates</text>
+    <text x="1703" y="309" class="table-desc">投稿截止、录用通知、定稿、会议日期</text>
+
+    <rect x="1685" y="350" width="430" height="65" rx="9" class="box content"/>
+    <text x="1703" y="375" class="table-name">materials</text>
+    <text x="1703" y="399" class="table-desc">征文资料与可下载文件</text>
+
+    <rect x="1685" y="440" width="430" height="65" rx="9" class="box content"/>
+    <text x="1703" y="465" class="table-name">notices</text>
+    <text x="1703" y="489" class="table-desc">通知、有效期、紧急标记与 PDF</text>
+
+    <rect x="1685" y="530" width="430" height="65" rx="9" class="box content"/>
+    <text x="1703" y="555" class="table-name">organizers</text>
+    <text x="1703" y="579" class="table-desc">主办/协办单位、logo 与网站</text>
+
+    <rect x="1685" y="620" width="430" height="65" rx="9" class="box content"/>
+    <text x="1703" y="645" class="table-name">topics</text>
+    <text x="1703" y="669" class="table-desc">会议专题名称与介绍</text>
+
+    <rect x="1685" y="710" width="430" height="65" rx="9" class="box content"/>
+    <text x="1703" y="735" class="table-name">reports</text>
+    <text x="1703" y="759" class="table-desc">报告名称、报告人、专题、时间地点与 PPT</text>
+
+    <rect x="1685" y="800" width="430" height="65" rx="9" class="box content"/>
+    <text x="1703" y="825" class="table-name">schedule_items</text>
+    <text x="1703" y="849" class="table-desc">会议环节、地点与住宿安排</text>
+  </g>
+
+  <!-- Auxiliary domain -->
+  <g filter="url(#shadow)">
+    <rect x="640" y="1250" width="245" height="72" rx="9" class="box aux"/>
+    <text x="658" y="1277" class="table-name">mail_outbox</text>
+    <text x="658" y="1302" class="table-desc">模拟邮件发件箱</text>
+
+    <rect x="925" y="1250" width="245" height="72" rx="9" class="box aux"/>
+    <text x="943" y="1277" class="table-name">notifications</text>
+    <text x="943" y="1302" class="table-desc">站内通知、未读/已读</text>
+
+    <rect x="1210" y="1250" width="245" height="72" rx="9" class="box aux"/>
+    <text x="1228" y="1277" class="table-name">audit_logs</text>
+    <text x="1228" y="1302" class="table-desc">操作审计表（当前预留）</text>
+
+    <rect x="1495" y="1250" width="285" height="72" rx="9" class="box aux"/>
+    <text x="1513" y="1277" class="table-name">auto_assignment_policy</text>
+    <text x="1513" y="1302" class="table-desc">定时自动分配策略（单行配置）</text>
+
+    <rect x="1810" y="1250" width="300" height="72" rx="9" class="box aux"/>
+    <text x="1828" y="1277" class="table-name">attendee_registrations</text>
+    <text x="1828" y="1302" class="table-desc">参会报名，无外键，独立保存</text>
+
+    <rect x="640" y="1360" width="500" height="62" rx="9" fill="#ffffff" stroke="#cfd8dc" class="box"/>
+    <text x="660" y="1387" class="table-desc" style="font-size:14px">独立内容表：conference_info、important_dates、materials、notices、organizers、schedule_items</text>
+    <text x="660" y="1408" class="table-desc">它们按业务语义分组，但没有数据库外键。</text>
+  </g>
+
+  <!-- Legend -->
+  <g transform="translate(70 1390)">
+    <text x="0" y="0" class="subtitle" style="font-size:15px; fill:#37474f; font-weight:700">图例</text>
+    <rect x="0" y="18" width="20" height="12" rx="2" fill="#e3f2fd" stroke="#1565c0"/>
+    <text x="28" y="29" class="subtitle">账号</text>
+    <rect x="100" y="18" width="20" height="12" rx="2" fill="#fff3e0" stroke="#e65100"/>
+    <text x="128" y="29" class="subtitle">投稿</text>
+    <rect x="200" y="18" width="20" height="12" rx="2" fill="#e8f5e9" stroke="#2e7d32"/>
+    <text x="228" y="29" class="subtitle">评审</text>
+    <rect x="300" y="18" width="20" height="12" rx="2" fill="#f3e5f5" stroke="#7b1fa2"/>
+    <text x="328" y="29" class="subtitle">会议内容</text>
+    <rect x="425" y="18" width="20" height="12" rx="2" fill="#eceff1" stroke="#546e7a"/>
+    <text x="453" y="29" class="subtitle">辅助</text>
+    <line x1="530" y1="24" x2="580" y2="24" stroke="#78909c" stroke-width="2" marker-end="url(#arrow)"/>
+    <text x="590" y="29" class="subtitle">必填关系</text>
+    <line x1="700" y1="24" x2="750" y2="24" stroke="#90a4ae" stroke-width="2" stroke-dasharray="7 5" marker-end="url(#arrowGray)"/>
+    <text x="760" y="29" class="subtitle">可空/辅助关系</text>
+  </g>
+</svg>

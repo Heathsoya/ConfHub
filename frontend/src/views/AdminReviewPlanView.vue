@@ -29,9 +29,13 @@
         class="warning"
       />
 
-      <el-card v-if="!round" shadow="never" class="create-card">
-        <template #header>创建评审方案</template>
-        <p class="sub">论文必须处于“已提交”状态。</p>
+      <el-card v-if="canCreateRound" shadow="never" class="create-card">
+        <template #header>
+          {{ round ? `创建第 ${round.roundNo + 1} 轮评审方案` : '创建评审方案' }}
+        </template>
+        <p class="sub">
+          论文处于“已提交”状态；{{ round ? '上一轮已完成。' : '' }}
+        </p>
         <el-form label-position="top">
           <el-form-item label="目标评审专家数">
             <el-input-number v-model="requiredReviewers" :min="1" :max="5" />
@@ -42,12 +46,12 @@
             :disabled="paper.status !== 'SUBMITTED'"
             @click="createRound"
           >
-            创建 DRAFT 评审方案
+            {{ round ? `创建第 ${round.roundNo + 1} 轮 DRAFT 方案` : '创建 DRAFT 评审方案' }}
           </el-button>
         </el-form>
       </el-card>
 
-      <template v-else>
+      <template v-if="round">
         <el-descriptions :column="4" border class="summary">
           <el-descriptions-item label="轮次">第 {{ round.roundNo }} 轮</el-descriptions-item>
           <el-descriptions-item label="状态">{{ round.status }}</el-descriptions-item>
@@ -119,15 +123,31 @@
             <el-table-column label="关键词命中" width="110" align="center">
               <template #default="{ row }">{{ row.keywordMatches }}</template>
             </el-table-column>
+            <el-table-column label="竞标" width="110" align="center">
+              <template #default="{ row }">
+                <el-tag v-if="row.bidPreference" size="small" :type="bidType(row.bidPreference)">
+                  {{ bidLabel(row.bidPreference) }}
+                </el-tag>
+                <span v-else class="muted">未竞标</span>
+              </template>
+            </el-table-column>
             <el-table-column label="负载" width="90" align="center">
               <template #default="{ row }">{{ row.currentLoad }} / {{ row.maxPapers }}</template>
             </el-table-column>
-            <el-table-column label="评分" width="90" align="center">
-              <template #default="{ row }">{{ row.score.toFixed(2) }}</template>
+            <el-table-column label="评分" width="150" align="center">
+              <template #default="{ row }">
+                <div><strong>{{ row.score.toFixed(2) }}</strong></div>
+                <div class="muted">
+                  K {{ row.keywordScore }} + B {{ row.bidScore }} + L {{ row.loadScore }}
+                </div>
+              </template>
             </el-table-column>
-            <el-table-column label="状态" min-width="150">
+            <el-table-column label="状态" min-width="160">
               <template #default="{ row }">
                 <el-tag v-if="row.assigned" size="small" type="success">已分配</el-tag>
+                <el-tag v-else-if="row.declaredConflict" size="small" type="danger">
+                  已声明冲突
+                </el-tag>
                 <el-tag v-else-if="row.eligible" size="small" type="primary">可分配</el-tag>
                 <el-tag v-else size="small" type="danger">{{ row.reason || '不可分配' }}</el-tag>
                 <el-tag v-if="row.sameUnitHint" size="small" type="warning" class="hint-tag">
@@ -183,6 +203,10 @@ const requiredReviewers = ref(2)
 const paper = computed(() => paperDetail.value?.paper || null)
 const isDraft = computed(() => round.value?.status === 'DRAFT')
 const warnings = computed(() => round.value?.warnings || [])
+// 论文重新提交后，上一轮 COMPLETED 时允许创建下一轮
+const canCreateRound = computed(() =>
+  paper.value?.status === 'SUBMITTED' &&
+  (!round.value || round.value.status === 'COMPLETED'))
 
 async function loadPage() {
   const paperId = Number(route.params.id)
@@ -305,9 +329,27 @@ async function publish() {
 function statusType(code) {
   if (code === 'SUBMITTED') return 'primary'
   if (code === 'UNDER_REVIEW') return 'warning'
+  if (code === 'REVISION_REQUESTED') return 'warning'
   if (code === 'REVIEW_RETURNED') return 'info'
   if (code === 'ACCEPTED' || code === 'FINAL_SUBMITTED') return 'success'
   if (code === 'REJECTED') return 'danger'
+  return 'info'
+}
+
+function bidLabel(code) {
+  const labels = {
+    EAGER: '很想审',
+    WILLING: '愿意审',
+    NEUTRAL: '中立',
+    RELUCTANT: '不太想审'
+  }
+  return labels[code] || code
+}
+
+function bidType(code) {
+  if (code === 'EAGER') return 'success'
+  if (code === 'WILLING') return 'primary'
+  if (code === 'RELUCTANT') return 'warning'
   return 'info'
 }
 

@@ -219,4 +219,8 @@ INSERT INTO attendee_registrations (name, email, phone, work_unit, postal_code, 
 SELECT '郑爽', 'zhengshuang@example.com', '13800000004', '某科技有限公司', '310000', 'GENERAL', NULL
  WHERE NOT EXISTS (SELECT 1 FROM attendee_registrations WHERE email = 'zhengshuang@example.com');
 
+-- 专题报告数量与 reports 实际行数保持一致
+UPDATE topics t
+   SET report_count = (SELECT COUNT(*) FROM reports r WHERE r.topic_id = t.id);
+
 COMMIT;

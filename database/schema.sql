@@ -389,11 +389,68 @@ CREATE TABLE admin_alerts (
     created_at        TIMESTAMP    NOT NULL DEFAULT CURRENT_TIMESTAMP
 );
 
+-- 审稿人竞标：软偏好，参与分配评分
+CREATE TABLE review_bids (
+    id          BIGSERIAL    PRIMARY KEY,
+    paper_id    BIGINT       NOT NULL REFERENCES papers (id) ON DELETE CASCADE,
+    reviewer_id BIGINT       NOT NULL REFERENCES users (id) ON DELETE CASCADE,
+    preference  VARCHAR(20)  NOT NULL,
+    note        VARCHAR(500),
+    created_at  TIMESTAMP    NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    updated_at  TIMESTAMP    NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    CONSTRAINT uk_review_bids UNIQUE (paper_id, reviewer_id),
+    CONSTRAINT ck_review_bids_preference CHECK
+        (preference IN ('EAGER', 'WILLING', 'NEUTRAL', 'RELUCTANT'))
+);
+
+-- 正式 COI：硬排除，需要原因
+CREATE TABLE review_conflicts (
+    id          BIGSERIAL    PRIMARY KEY,
+    paper_id    BIGINT       NOT NULL REFERENCES papers (id) ON DELETE CASCADE,
+    reviewer_id BIGINT       NOT NULL REFERENCES users (id) ON DELETE CASCADE,
+    reason      VARCHAR(500) NOT NULL,
+    declared_by BIGINT       REFERENCES users (id) ON DELETE SET NULL,
+    created_at  TIMESTAMP    NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    CONSTRAINT uk_review_conflicts UNIQUE (paper_id, reviewer_id)
+);
+
 -- -------------------------------------------------------------
 -- 7. 辅助功能
 -- -------------------------------------------------------------
 
+-- 站内通知：业务事件写通知，未读/已读
+CREATE TABLE notifications (
+    id           BIGSERIAL    PRIMARY KEY,
+    user_id      BIGINT       NOT NULL REFERENCES users (id) ON DELETE CASCADE,
+    type         VARCHAR(50)  NOT NULL,
+    title        VARCHAR(300) NOT NULL,
+    content      TEXT,
+    related_type VARCHAR(30),
+    related_id   BIGINT,
+    is_read      BOOLEAN      NOT NULL DEFAULT FALSE,
+    created_at   TIMESTAMP    NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    read_at      TIMESTAMP,
+    CONSTRAINT ck_notifications_type CHECK (type IN (
+        'PAPER_SUBMITTED', 'REVIEW_ASSIGNED', 'REVIEW_SUBMITTED',
+        'REVIEW_RETURNED', 'REVISION_REQUESTED', 'DECISION', 'ROUND_PUBLISHED'))
+);
+
 -- 模拟邮件发件箱：注册密码、专家开户、评审通知等
+-- 定时自动分配策略（单行配置）
+CREATE TABLE auto_assignment_policy (
+    id                 INT       PRIMARY KEY,
+    enabled            BOOLEAN   NOT NULL DEFAULT FALSE,
+    interval_minutes   INT       NOT NULL DEFAULT 30,
+    required_reviewers INT       NOT NULL DEFAULT 2,
+    auto_publish       BOOLEAN   NOT NULL DEFAULT FALSE,
+    last_run_at        TIMESTAMP,
+    updated_by         BIGINT    REFERENCES users (id) ON DELETE SET NULL,
+    updated_at         TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    CONSTRAINT ck_auto_assignment_policy_single CHECK (id = 1),
+    CONSTRAINT ck_auto_assignment_interval CHECK (interval_minutes BETWEEN 1 AND 10080),
+    CONSTRAINT ck_auto_assignment_required CHECK (required_reviewers BETWEEN 1 AND 5)
+);
+
 CREATE TABLE mail_outbox (
     id              BIGSERIAL    PRIMARY KEY,
     to_email        VARCHAR(255) NOT NULL,
@@ -464,6 +521,12 @@ CREATE INDEX idx_review_assignments_reviewer ON review_assignments (reviewer_id,
 CREATE INDEX idx_admin_alerts_unread ON admin_alerts (is_read, created_at);
 CREATE INDEX idx_mail_outbox_email ON mail_outbox (to_email, created_at);
 CREATE INDEX idx_audit_logs_entity ON audit_logs (entity_type, entity_id);
+
+CREATE INDEX idx_review_bids_paper ON review_bids (paper_id);
+CREATE INDEX idx_review_bids_reviewer ON review_bids (reviewer_id);
+CREATE INDEX idx_review_conflicts_paper ON review_conflicts (paper_id);
+CREATE INDEX idx_notifications_user_unread
+    ON notifications (user_id, is_read, created_at DESC);
 
 -- -------------------------------------------------------------
 -- 9. 视图：管理端列表与统计
@@ -538,7 +601,7 @@ SELECT reviewer_id,
        RANK() OVER (ORDER BY pending_count DESC, reviewer_id) AS load_rank
 FROM v_reviewer_workload;
 
--- 自动分配候选：关键词命中 + 邮箱 COI + 同单位提示
+-- 自动分配候选：关键词命中 + 邮箱 COI + 同单位提示 + 竞标 + 声明冲突
 CREATE VIEW v_paper_reviewer_candidates AS
 SELECT p.id AS paper_id,
        rp.user_id AS reviewer_id,
@@ -576,12 +639,18 @@ SELECT p.id AS paper_id,
            JOIN author_affiliations aa ON aa.paper_author_id = pa3.id
            WHERE pa3.paper_id = p.id
              AND aa.affiliation_name ILIKE '%' || up.work_unit || '%'
-       ) THEN TRUE ELSE FALSE END AS same_unit_hint
+       ) THEN TRUE ELSE FALSE END AS same_unit_hint,
+       rb.preference AS bid_preference,
+       CASE WHEN rc.id IS NOT NULL THEN TRUE ELSE FALSE END AS declared_conflict
 FROM papers p
 JOIN reviewer_profiles rp ON rp.available = TRUE
 JOIN users u ON u.id = rp.user_id
 JOIN user_roles ur ON ur.user_id = rp.user_id AND ur.role = 'REVIEWER'
-LEFT JOIN user_profiles up ON up.user_id = rp.user_id;
+LEFT JOIN user_profiles up ON up.user_id = rp.user_id
+LEFT JOIN review_bids rb
+       ON rb.paper_id = p.id AND rb.reviewer_id = rp.user_id
+LEFT JOIN review_conflicts rc
+       ON rc.paper_id = p.id AND rc.reviewer_id = rp.user_id;
 
 -- -------------------------------------------------------------
 -- 10. 触发器

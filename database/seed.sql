@@ -15,7 +15,8 @@ INSERT INTO paper_statuses (code, name_zh, display_order) VALUES
 ('REVIEW_RETURNED',  '评审意见已返回', 4),
 ('ACCEPTED',         '已录用',         5),
 ('REJECTED',         '未录用',         6),
-('FINAL_SUBMITTED',  '已提交定稿',     7);
+('FINAL_SUBMITTED',  '已提交定稿',     7),
+('REVISION_REQUESTED','待提交修改稿',  8);
 
 INSERT INTO conference_info (id, name, introduction, venue, contact_email) VALUES
 (1, 'ConfHub 学术会议', '会议简介待完善。', '待定', 'confhub@example.com');
@@ -25,3 +26,8 @@ INSERT INTO important_dates (code, title, display_order) VALUES
 ('ACCEPTANCE_NOTICE',   '录用通知时间',   2),
 ('CAMERA_READY',        '定稿提交时间',   3),
 ('CONFERENCE_PERIOD',   '会议举办时间',   4);
+
+INSERT INTO auto_assignment_policy
+    (id, enabled, interval_minutes, required_reviewers, auto_publish)
+SELECT 1, FALSE, 30, 2, FALSE
+ WHERE NOT EXISTS (SELECT 1 FROM auto_assignment_policy WHERE id = 1);

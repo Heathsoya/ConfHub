@@ -29,7 +29,7 @@ public class UserProfileDao {
     private static final String SQL_UPDATE =
             "update user_profiles set real_name = ?, name_pinyin = ?, gender = ?, education = ?, " +
             "title = ?, phone = ?, work_unit = ?, postal_code = ?, address = ?, " +
-            "personal_website = ?, bio = ? where user_id = ?";
+            "personal_website = ?, bio = ?, photo_path = ? where user_id = ?";
 
     public void insert(Connection connection, long userId, String realName) throws SQLException {
         try (PreparedStatement statement = connection.prepareStatement(SQL_INSERT)) {
@@ -87,7 +87,8 @@ public class UserProfileDao {
             statement.setString(9, profile.getAddress());
             statement.setString(10, profile.getPersonalWebsite());
             statement.setString(11, profile.getBio());
-            statement.setLong(12, profile.getUserId());
+            statement.setString(12, profile.getPhotoPath());
+            statement.setLong(13, profile.getUserId());
             statement.executeUpdate();
         }
     }

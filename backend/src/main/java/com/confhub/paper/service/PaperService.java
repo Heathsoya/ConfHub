@@ -4,6 +4,7 @@ import com.confhub.common.db.JdbcHelper;
 import com.confhub.common.db.SqlErrors;
 import com.confhub.common.exception.BusinessException;
 import com.confhub.common.exception.DataAccessException;
+import com.confhub.notification.service.NotificationService;
 import com.confhub.paper.dao.AuthorAffiliationDao;
 import com.confhub.paper.dao.PaperAuthorDao;
 import com.confhub.paper.dao.PaperDao;
@@ -41,6 +42,7 @@ import java.util.Set;
 public class PaperService {
 
     private static final String STATUS_DRAFT = "DRAFT";
+    private static final String STATUS_REVISION_REQUESTED = "REVISION_REQUESTED";
     private static final String STATUS_SUBMITTED = "SUBMITTED";
     private static final int MAX_KEYWORDS = 5;
     private static final String PAPER_NO_CHARS = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
@@ -56,6 +58,7 @@ public class PaperService {
     private final PaperTypeDao paperTypeDao;
     private final PaperFileStorage paperFileStorage;
     private final ReviewAssignmentDao reviewAssignmentDao;
+    private final NotificationService notificationService;
     private final SecureRandom random = new SecureRandom();
 
     public PaperService(JdbcHelper jdbcHelper,
@@ -67,7 +70,8 @@ public class PaperService {
                         PaperStatusHistoryDao paperStatusHistoryDao,
                         PaperTypeDao paperTypeDao,
                         PaperFileStorage paperFileStorage,
-                        ReviewAssignmentDao reviewAssignmentDao) {
+                        ReviewAssignmentDao reviewAssignmentDao,
+                        NotificationService notificationService) {
         this.jdbcHelper = jdbcHelper;
         this.paperDao = paperDao;
         this.paperAuthorDao = paperAuthorDao;
@@ -78,6 +82,7 @@ public class PaperService {
         this.paperTypeDao = paperTypeDao;
         this.paperFileStorage = paperFileStorage;
         this.reviewAssignmentDao = reviewAssignmentDao;
+        this.notificationService = notificationService;
     }
 
     public List<PaperTypeResponse> listTypes() {
@@ -215,17 +220,34 @@ public class PaperService {
             jdbcHelper.inTransaction(connection -> {
                 Paper existing = paperDao.findByIdAndSubmitter(connection, paperId, userId)
                         .orElseThrow(() -> new BusinessException(404, "论文不存在"));
-                if (!STATUS_DRAFT.equals(existing.getStatus())) {
-                    throw new BusinessException(409, "只有草稿可以提交送审");
+                String fromStatus = existing.getStatus();
+                boolean revision = STATUS_REVISION_REQUESTED.equals(fromStatus);
+                if (!STATUS_DRAFT.equals(fromStatus) && !revision) {
+                    throw new BusinessException(409, "只有草稿或待提交修改稿的论文可以提交");
                 }
                 validateSubmission(connection, existing);
 
-                int updated = paperDao.updateStatus(connection, paperId, userId, STATUS_SUBMITTED);
+                int updated = paperDao.updateStatusFrom(
+                        connection, paperId, userId, fromStatus, STATUS_SUBMITTED);
                 if (updated == 0) {
                     throw new BusinessException(409, "提交失败，请刷新后重试");
                 }
                 paperStatusHistoryDao.insert(
-                        connection, paperId, STATUS_DRAFT, STATUS_SUBMITTED, userId, "作者提交送审");
+                        connection, paperId, fromStatus, STATUS_SUBMITTED, userId,
+                        revision ? "作者提交修改稿" : "作者提交送审");
+                notificationService.notify(connection, userId,
+                        NotificationService.PAPER_SUBMITTED,
+                        revision ? "修改稿已提交" : "论文已提交送审",
+                        "论文 " + existing.getPaperNo() +
+                                (revision ? " 的修改稿已提交。" : " 已提交送审。"),
+                        NotificationService.RELATED_PAPER, paperId);
+                notificationService.notifyAdmins(connection,
+                        NotificationService.PAPER_SUBMITTED,
+                        revision ? "修改稿待安排评审" : "新论文待分配",
+                        "论文 " + existing.getPaperNo() +
+                                (revision ? " 的修改稿已提交，请安排下一轮评审。"
+                                        : " 已提交送审，请创建评审方案。"),
+                        NotificationService.RELATED_PAPER, paperId);
                 return null;
             });
         } catch (DataAccessException e) {

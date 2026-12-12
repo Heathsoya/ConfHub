@@ -78,12 +78,15 @@ public class AdminContentDao {
     public void insertTopic(Connection connection,
                             String name,
                             String description,
+                            int reportCount,
                             int displayOrder) throws SQLException {
-        String sql = "insert into topics (name, description, display_order) values (?, ?, ?)";
+        String sql = "insert into topics (name, description, report_count, display_order) " +
+                "values (?, ?, ?, ?)";
         try (PreparedStatement statement = connection.prepareStatement(sql)) {
             statement.setString(1, name);
             statement.setString(2, description);
-            statement.setInt(3, displayOrder);
+            statement.setInt(3, reportCount);
+            statement.setInt(4, displayOrder);
             statement.executeUpdate();
         }
     }
@@ -92,13 +95,16 @@ public class AdminContentDao {
                            long id,
                            String name,
                            String description,
+                           int reportCount,
                            int displayOrder) throws SQLException {
         try (PreparedStatement statement = connection.prepareStatement(
-                "update topics set name = ?, description = ?, display_order = ? where id = ?")) {
+                "update topics set name = ?, description = ?, report_count = ?, " +
+                        "display_order = ? where id = ?")) {
             statement.setString(1, name);
             statement.setString(2, description);
-            statement.setInt(3, displayOrder);
-            statement.setLong(4, id);
+            statement.setInt(3, reportCount);
+            statement.setInt(4, displayOrder);
+            statement.setLong(5, id);
             return statement.executeUpdate();
         }
     }
